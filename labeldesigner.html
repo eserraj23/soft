@@ -1,0 +1,3078 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LABEL DESIGNER — Diseñador de Etiquetas Adhesivas</title>
+  <style>
+    /* ==========================================================================
+       1. TOKENS, RESET & LAYOUT BASE (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================== */
+    :root {
+      --navy: #0f294a;
+      --navy-hover: #1a3f6e;
+      --navy-active: #09192e;
+      --bg-desk: #eef1f5;
+      --bg-white: #ffffff;
+      --bg-soft: #f7f9fc;
+      --bg-muted: #e8edf4;
+      --ink: #142033;
+      --ink-2: #4e5e74;
+      --ink-3: #76879e;
+      --border: #d6dfe9;
+      --border-2: #bac7d6;
+      --accent: #1d63b8;
+      --accent-hover: #154e94;
+      --accent-soft: #e7f0fc;
+      --ok: #1b7a4b;
+      --warn: #b36b00;
+      --warn-bg: #fff5e0;
+      --err: #b82c2c;
+      --err-bg: #fdeaea;
+      --r-xs: 4px;
+      --r-sm: 6px;
+      --r-md: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 41, 74, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 41, 74, 0.14);
+      --f-sans: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --f-serif: Georgia, "Times New Roman", Times, serif;
+      --f-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --f-disp: "Trebuchet MS", "Arial Rounded MT Bold", "Segoe UI", sans-serif;
+      --px-mm: 3.779527559; /* 96 DPI / 25.4 mm */
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-desk);
+      color: var(--ink);
+      font-family: var(--f-sans);
+      font-size: 13px;
+      line-height: 1.38;
+      overflow: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    /* ==========================================================================
+       2. SHELL, TOP BAR & FIXED FLOATING EXPORT MENU (Z-INDEX 4000)
+       ========================================================================== */
+    .shell {
+      display: grid;
+      grid-template-rows: 46px minmax(0, 1fr) 26px;
+      height: 100vh;
+      width: 100vw;
+      overflow: visible;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 6px;
+      border-bottom: 1px solid #08182d;
+      position: relative;
+      z-index: 60;
+      overflow: visible;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      font-size: 0.66rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      color: #dce9f8;
+      padding: 2px 6px;
+      border-radius: var(--r-xs);
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow: visible;
+      flex-wrap: nowrap;
+    }
+
+    .tb-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .tb-btn {
+      height: 29px;
+      padding: 0 8px;
+      border-radius: var(--r-xs);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .tb-btn:hover:not(:disabled) {
+      background: var(--navy-hover);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .tb-btn:active:not(:disabled) { background: var(--navy-active); }
+    .tb-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .tb-btn-pri { background: #2273d4; border-color: #559df2; }
+    .tb-btn-pri:hover:not(:disabled) { background: #2c82ea; }
+
+    /* Menú flotante fijo en viewport para evitar cortes por overflow o z-index */
+    .export-popover {
+      position: fixed;
+      top: 44px;
+      left: 12px;
+      min-width: 224px;
+      background: var(--bg-white);
+      color: var(--ink);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-sm);
+      box-shadow: var(--shadow-md);
+      padding: 4px;
+      z-index: 4000;
+      display: none;
+    }
+
+    .export-popover.is-open { display: block; }
+
+    .export-opt {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: var(--r-xs);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .export-opt:hover { background: var(--accent-soft); color: var(--accent); }
+    .export-opt small { color: var(--ink-3); font-size: 0.68rem; font-weight: 500; }
+
+    /* ==========================================================================
+       3. THREE-COLUMN WORKSPACE (LEFT TOOLS | CENTER CANVAS | RIGHT INSPECTOR)
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr) 304px;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+      z-index: 10;
+    }
+
+    .side-left, .side-right {
+      background: var(--bg-white);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .side-left { border-right: 1px solid var(--border); }
+    .side-right { border-left: 1px solid var(--border); }
+
+    .tabs-bar {
+      display: grid;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tabs-left { grid-template-columns: repeat(6, 1fr); }
+    .tabs-right { grid-template-columns: repeat(3, 1fr); }
+
+    .tab-item {
+      border: none;
+      background: transparent;
+      padding: 7px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--ink-2);
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab-item:hover { background: var(--bg-muted); color: var(--ink); }
+    .tab-item.active { background: var(--bg-white); color: var(--accent); border-bottom-color: var(--accent); }
+
+    .side-scroll {
+      padding: 10px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .box {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: var(--r-sm);
+      padding: 8px 9px;
+    }
+
+    .box-title {
+      margin: 0 0 7px 0;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+    .g2:last-child { margin-bottom: 0; }
+    .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 6px; }
+    .g3:last-child { margin-bottom: 0; }
+    .span2 { grid-column: 1 / -1; }
+
+    .lbl { display: block; font-size: 0.68rem; font-weight: 650; color: var(--ink-2); margin-bottom: 2px; }
+
+    .inp, .sel, .ta {
+      width: 100%;
+      border: 1px solid var(--border-2);
+      background: var(--bg-white);
+      border-radius: var(--r-xs);
+      padding: 4px 6px;
+      font-size: 0.76rem;
+      color: var(--ink);
+    }
+
+    .inp:focus, .sel:focus, .ta:focus {
+      outline: 2px solid rgba(29, 99, 184, 0.22);
+      border-color: var(--accent);
+    }
+
+    input[type="color"].inp { padding: 1px 2px; height: 25px; cursor: pointer; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .btn {
+      border: 1px solid var(--border-2);
+      background: var(--bg-white);
+      color: var(--ink);
+      border-radius: var(--r-xs);
+      padding: 4px 7px;
+      font-size: 0.73rem;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--bg-muted); border-color: var(--ink-2); }
+    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-pri:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-del { background: var(--err-bg); border-color: #f3b7b7; color: var(--err); }
+
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk input { accent-color: var(--accent); cursor: pointer; }
+
+    /* ==========================================================================
+       4. CENTER EDITOR, RULERS, GUIDES, SHEET & ELEMENTS
+       ========================================================================== */
+    .center-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-desk);
+      position: relative;
+      z-index: 5;
+    }
+
+    .subbar {
+      background: var(--bg-white);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .subbar-grp { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+    .alerts { display: flex; flex-direction: column; gap: 3px; padding: 5px 10px 0; flex-shrink: 0; }
+    .alerts:empty { display: none; }
+
+    .alert-box {
+      padding: 4px 9px;
+      border-radius: var(--r-xs);
+      font-size: 0.72rem;
+      font-weight: 650;
+      background: var(--warn-bg);
+      border: 1px solid #f0cb83;
+      color: #7c4900;
+    }
+
+    .alert-box.err { background: var(--err-bg); border-color: #f3b5b5; color: var(--err); }
+
+    .ruler-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      grid-template-rows: 20px minmax(0, 1fr);
+      overflow: hidden;
+    }
+
+    .ruler-corner {
+      background: var(--bg-white);
+      border-right: 1px solid var(--border-2);
+      border-bottom: 1px solid var(--border-2);
+      display: grid;
+      place-items: center;
+      font-size: 0.6rem;
+      font-weight: 800;
+      color: var(--ink-3);
+    }
+
+    .ruler-h, .ruler-v { background: var(--bg-white); display: block; }
+    .ruler-h { border-bottom: 1px solid var(--border-2); cursor: ns-resize; }
+    .ruler-v { border-right: 1px solid var(--border-2); cursor: ew-resize; }
+
+    .viewport {
+      overflow: auto;
+      padding: 24px;
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    .sheet {
+      position: relative;
+      background: #fff;
+      border: 1px solid #c2cdd9;
+      box-shadow: var(--shadow-md);
+      transform-origin: top left;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .grid-layer { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+    .margin-layer { position: absolute; border: 1px dashed rgba(29, 99, 184, 0.35); pointer-events: none; z-index: 3; }
+
+    .guide { position: absolute; z-index: 24; }
+    .guide.h { left: 0; right: 0; height: 5px; margin-top: -2px; cursor: ns-resize; }
+    .guide.h::after { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 1px; background: #00a5c8; }
+    .guide.v { top: 0; bottom: 0; width: 5px; margin-left: -2px; cursor: ew-resize; }
+    .guide.v::after { content: ""; position: absolute; top: 0; bottom: 0; left: 2px; width: 1px; background: #00a5c8; }
+
+    .slot {
+      position: absolute;
+      background: #fff;
+      border: 1px solid #8ea3bc;
+      z-index: 5;
+    }
+
+    .slot.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(29, 99, 184, 0.25); z-index: 8; }
+    .slot.overflow { border-color: var(--err); box-shadow: 0 0 0 2px rgba(184, 44, 44, 0.25); }
+
+    .slot-num {
+      position: absolute;
+      top: -14px;
+      left: 0;
+      font-size: 0.6rem;
+      font-weight: 700;
+      color: var(--ink-2);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 0 3px;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    .slot-surface { position: relative; width: 100%; height: 100%; overflow: hidden; }
+
+    .el-item { position: absolute; user-select: none; cursor: move; transform-origin: center center; }
+    .el-item.locked { cursor: not-allowed; }
+    .el-item.selected { outline: 1.5px solid var(--accent); z-index: 20 !important; }
+
+    .handle {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      background: #fff;
+      border: 1.5px solid var(--accent);
+      border-radius: 2px;
+      z-index: 30;
+    }
+    .h-nw { top: -3.5px; left: -3.5px; cursor: nwse-resize; }
+    .h-ne { top: -3.5px; right: -3.5px; cursor: nesw-resize; }
+    .h-sw { bottom: -3.5px; left: -3.5px; cursor: nesw-resize; }
+    .h-se { bottom: -3.5px; right: -3.5px; cursor: nwse-resize; }
+
+    .rot-handle {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 1.5px solid #fff;
+      cursor: grab;
+      z-index: 31;
+    }
+
+    /* ==========================================================================
+       5. TEMPLATES, LAYERS, STATUS BAR, MODAL & TOAST
+       ========================================================================== */
+    .tpl-card {
+      border: 1px solid var(--border);
+      background: var(--bg-white);
+      border-radius: var(--r-xs);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tpl-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .tpl-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .tpl-title { font-weight: 750; font-size: 0.76rem; }
+    .tpl-cat { font-size: 0.62rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 5px; border-radius: 999px; }
+    .tpl-desc { font-size: 0.68rem; color: var(--ink-2); }
+
+    .layer-row {
+      padding: 5px 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-white);
+      border-radius: var(--r-xs);
+      font-size: 0.73rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .layer-row.active { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+
+    .grid-8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+
+    .statusbar {
+      background: var(--bg-white);
+      border-top: 1px solid var(--border);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.7rem;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .statusbar-grp { display: flex; align-items: center; gap: 12px; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 41, 74, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 4500;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-white);
+      border: 1px solid var(--border-2);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-md);
+      width: min(680px, 95vw);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-hd {
+      background: var(--navy);
+      color: #fff;
+      padding: 9px 12px;
+      font-weight: 750;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-bd { padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .modal-ft { padding: 8px 12px; border-top: 1px solid var(--border); background: var(--bg-soft); display: flex; justify-content: flex-end; gap: 6px; }
+
+    .toast {
+      position: fixed;
+      bottom: 34px;
+      right: 16px;
+      background: var(--navy);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: var(--r-xs);
+      font-size: 0.76rem;
+      font-weight: 650;
+      box-shadow: var(--shadow-md);
+      z-index: 5000;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: all 0.16s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ==========================================================================
+       6. PRINT STYLES (@page & @media print — EXACT MILLIMETER SCALE 100%)
+       ========================================================================== */
+    @media print {
+      @page { margin: 0; }
+      html, body {
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .topbar, .statusbar, .side-left, .side-right, .subbar, .alerts,
+      .ruler-corner, .ruler-h, .ruler-v, .guide, .grid-layer, .margin-layer,
+      .slot-num, .handle, .rot-handle, .modal-bg, .toast, .export-popover {
+        display: none !important;
+      }
+      .shell, .workspace, .center-pane, .ruler-grid, .viewport {
+        display: block !important;
+        position: static !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+        width: auto !important;
+        height: auto !important;
+      }
+      .sheet {
+        transform: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .sheet:last-child { page-break-after: auto; break-after: auto; }
+      .slot { border: none !important; box-shadow: none !important; }
+      .el-item.selected { outline: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="4" fill="#1d63b8" stroke="#7cb4f8" stroke-width="1.5"/>
+          <path d="M6.5 8H17.5M6.5 12H14M6.5 16H11.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="17" cy="16" r="2.8" fill="#f5b041"/>
+        </svg>
+        <span class="brand-name">LABEL DESIGNER</span>
+        <span class="brand-badge">labelgem.html</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="btnNew" class="tb-btn" title="Nuevo proyecto">Nuevo</button>
+        <button type="button" id="btnOpen" class="tb-btn" title="Abrir proyecto JSON">Abrir</button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
+        <button type="button" id="btnSave" class="tb-btn" title="Guardar proyecto JSON">Guardar</button>
+
+        <div class="tb-sep"></div>
+
+        <button type="button" id="btnUndo" class="tb-btn" title="Deshacer (Ctrl+Z)" disabled>Deshacer</button>
+        <button type="button" id="btnRedo" class="tb-btn" title="Rehacer (Ctrl+Y)" disabled>Rehacer</button>
+
+        <div class="tb-sep"></div>
+
+        <button type="button" id="btnExportTrigger" class="tb-btn tb-btn-pri" aria-haspopup="true" aria-expanded="false">
+          <span>Exportar ▾</span>
+        </button>
+
+        <button type="button" id="btnPrintOpen" class="tb-btn tb-btn-pri" title="Imprimir">Imprimir</button>
+      </div>
+    </header>
+
+    <!-- FIXED FLOATING EXPORT DROPDOWN MENU -->
+    <div id="exportPopover" class="export-popover" role="menu" aria-label="Opciones de exportación">
+      <button type="button" class="export-opt" data-export="png">Exportar PNG <small>Alta resolución</small></button>
+      <button type="button" class="export-opt" data-export="jpg">Exportar JPG <small>Imagen</small></button>
+      <button type="button" class="export-opt" data-export="svg">Exportar SVG <small>Vectorial</small></button>
+      <button type="button" class="export-opt" data-export="html">Exportar HTML <small>Autónomo</small></button>
+      <button type="button" class="export-opt" data-export="pdf">Guardar como PDF <small>Impresión</small></button>
+    </div>
+
+    <!-- WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT PANEL -->
+      <aside class="side-left" aria-label="Panel izquierdo de herramientas">
+        <div class="tabs-bar tabs-left">
+          <button type="button" class="tab-item active" data-ltab="templates"><span>Plantillas</span></button>
+          <button type="button" class="tab-item" data-ltab="text"><span>Texto/CSV</span></button>
+          <button type="button" class="tab-item" data-ltab="images"><span>Logo/Img</span></button>
+          <button type="button" class="tab-item" data-ltab="shapes"><span>Formas</span></button>
+          <button type="button" class="tab-item" data-ltab="qr"><span>QR</span></button>
+          <button type="button" class="tab-item" data-ltab="barcode"><span>Barras</span></button>
+        </div>
+
+        <div id="ltab-templates" class="side-scroll">
+          <div class="box">
+            <div class="box-title">
+              <span>Plantillas Predefinidas</span>
+              <button type="button" id="btnSaveTpl" class="btn btn-pri" style="padding:2px 6px;font-size:0.66rem;">+ Guardar</button>
+            </div>
+            <select id="tplCatFilter" class="sel" style="margin-bottom:6px;">
+              <option value="all">Todas las categorías (11)</option>
+              <option value="Identificación">Identificación</option>
+              <option value="Direcciones">Direcciones</option>
+              <option value="Productos">Productos</option>
+              <option value="Inventario">Inventario</option>
+              <option value="Carpetas">Carpetas</option>
+              <option value="Escolares">Escolares</option>
+              <option value="Informática">Material informático</option>
+              <option value="Telecom">Cableado y telecomunicaciones</option>
+              <option value="Almacén">Cajas y almacenes</option>
+              <option value="Precios">Precios</option>
+              <option value="Envío">Envío</option>
+              <option value="Personalizada">Guardadas</option>
+            </select>
+            <div id="tplList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          </div>
+        </div>
+
+        <div id="ltab-text" class="side-scroll" style="display:none;">
+          <div class="box">
+            <h3 class="box-title">Cuadro de Texto</h3>
+            <div class="g2">
+              <div class="span2">
+                <label class="lbl" for="newTextVal">Texto</label>
+                <textarea id="newTextVal" class="ta" rows="2">Nuevo texto</textarea>
+              </div>
+              <div>
+                <label class="lbl" for="newTextFont">Fuente</label>
+                <select id="newTextFont" class="sel">
+                  <option value="sans">Sans</option>
+                  <option value="serif">Serif</option>
+                  <option value="mono">Mono</option>
+                  <option value="display">Display</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="newTextPt">Tamaño (pt)</label>
+                <input type="number" id="newTextPt" class="inp" value="10" min="5" max="72" />
+              </div>
+              <div class="span2">
+                <button type="button" id="btnAddText" class="btn btn-pri" style="width:100%;">+ Añadir texto</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="box">
+            <h3 class="box-title">Numeración Secuencial</h3>
+            <div class="g2">
+              <div><label class="lbl" for="seqPrefix">Prefijo</label><input type="text" id="seqPrefix" class="inp" value="REF-" /></div>
+              <div><label class="lbl" for="seqSuffix">Sufijo</label><input type="text" id="seqSuffix" class="inp" value="" /></div>
+              <div><label class="lbl" for="seqStart">Inicio</label><input type="number" id="seqStart" class="inp" value="1" /></div>
+              <div><label class="lbl" for="seqPad">Dígitos</label><input type="number" id="seqPad" class="inp" value="3" min="1" max="8" /></div>
+              <div class="span2"><button type="button" id="btnRunSeq" class="btn" style="width:100%;">Aplicar numeración a hoja</button></div>
+            </div>
+          </div>
+
+          <div class="box">
+            <h3 class="box-title">Importación CSV por Lotes</h3>
+            <textarea id="csvText" class="ta" rows="3" placeholder="Nombre;Depto;SKU-01&#10;Laura Gil;Ventas;SKU-02"></textarea>
+            <div class="g2" style="margin-top:5px;">
+              <input type="file" id="csvFile" accept=".csv,.txt" class="inp" style="padding:2px;font-size:0.66rem;" />
+              <button type="button" id="btnRunCsv" class="btn btn-pri">Generar CSV</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="ltab-images" class="side-scroll" style="display:none;">
+          <div class="box">
+            <h3 class="box-title">Importar Imagen / Logo</h3>
+            <label class="lbl" for="imgFile">PNG, JPG, JPEG, SVG, WebP</label>
+            <input type="file" id="imgFile" accept=".png,.jpg,.jpeg,.svg,.webp,image/*" class="inp" />
+            <div class="g2" style="margin-top:6px;">
+              <label class="chk"><input type="checkbox" id="imgKeepAspect" checked /> Proporción</label>
+              <div>
+                <label class="lbl" for="imgAlpha">Opacidad: <span id="imgAlphaLbl">100%</span></label>
+                <input type="range" id="imgAlpha" min="10" max="100" value="100" />
+              </div>
+            </div>
+          </div>
+          <div class="box">
+            <h3 class="box-title">Logos e Iconos SVG</h3>
+            <div id="svgLogosGrid" class="grid-8"></div>
+          </div>
+        </div>
+
+        <div id="ltab-shapes" class="side-scroll" style="display:none;">
+          <div class="box">
+            <h3 class="box-title">Formas Geométricas</h3>
+            <div class="g3">
+              <button type="button" class="btn" data-shape="line">Línea</button>
+              <button type="button" class="btn" data-shape="rect">Rectángulo</button>
+              <button type="button" class="btn" data-shape="circle">Círculo</button>
+              <button type="button" class="btn" data-shape="ellipse">Elipse</button>
+              <button type="button" class="btn" data-shape="frame">Marco</button>
+              <button type="button" class="btn" data-shape="arrow">Flecha</button>
+            </div>
+            <div class="g2" style="margin-top:6px;">
+              <div><label class="lbl" for="shapeFill">Relleno</label><input type="color" id="shapeFill" class="inp" value="#e7f0fc" /></div>
+              <div><label class="lbl" for="shapeStroke">Contorno</label><input type="color" id="shapeStroke" class="inp" value="#0f294a" /></div>
+              <div class="span2">
+                <label class="lbl" for="shapeStrokeW">Grosor (mm): <span id="shapeStrokeWLbl">0.4</span></label>
+                <input type="range" id="shapeStrokeW" min="0" max="4" step="0.2" value="0.4" />
+              </div>
+            </div>
+          </div>
+          <div class="box">
+            <h3 class="box-title">Iconos SVG</h3>
+            <div id="svgIconsGrid" class="grid-8"></div>
+          </div>
+        </div>
+
+        <div id="ltab-qr" class="side-scroll" style="display:none;">
+          <div class="box">
+            <h3 class="box-title">Generador Código QR</h3>
+            <div class="g2">
+              <div class="span2"><label class="lbl" for="qrVal">Datos / URL / ID</label><input type="text" id="qrVal" class="inp" value="https://labelgem.local/001" /></div>
+              <div><label class="lbl" for="qrColor">Color</label><input type="color" id="qrColor" class="inp" value="#0f294a" /></div>
+              <div><label class="lbl" for="qrMm">Tamaño (mm)</label><input type="number" id="qrMm" class="inp" value="18" min="8" max="80" /></div>
+              <div class="span2"><button type="button" id="btnAddQr" class="btn btn-pri" style="width:100%;">Insertar QR</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="ltab-barcode" class="side-scroll" style="display:none;">
+          <div class="box">
+            <h3 class="box-title">Generador Código de Barras</h3>
+            <div class="g2">
+              <div class="span2"><label class="lbl" for="barVal">Código / Referencia</label><input type="text" id="barVal" class="inp" value="APLI-2026-001" /></div>
+              <div>
+                <label class="lbl" for="barType">Tipo</label>
+                <select id="barType" class="sel">
+                  <option value="code128">Code 128</option>
+                  <option value="ean13">EAN / Numérico</option>
+                </select>
+              </div>
+              <div><label class="lbl" for="barColor">Color</label><input type="color" id="barColor" class="inp" value="#142033" /></div>
+              <div><label class="lbl" for="barWMm">Ancho (mm)</label><input type="number" id="barWMm" class="inp" value="36" min="12" max="150" /></div>
+              <div><label class="lbl" for="barHMm">Alto (mm)</label><input type="number" id="barHMm" class="inp" value="12" min="6" max="50" /></div>
+              <div class="span2"><label class="chk"><input type="checkbox" id="barText" checked /> Texto legible</label></div>
+              <div class="span2"><button type="button" id="btnAddBar" class="btn btn-pri" style="width:100%;">Insertar Código de Barras</button></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER CANVAS -->
+      <main class="center-pane">
+        <div class="subbar">
+          <div class="subbar-grp">
+            <button type="button" id="btnModeSingle" class="btn btn-pri">Individual</button>
+            <button type="button" id="btnModeSheet" class="btn">Hoja Múltiple</button>
+            <span style="color:var(--border-2);">|</span>
+            <button type="button" id="btnDup" class="btn" title="Duplicar">Duplicar</button>
+            <button type="button" id="btnCopy" class="btn" title="Copiar">Copiar</button>
+            <button type="button" id="btnPaste" class="btn" title="Pegar">Pegar</button>
+            <button type="button" id="btnDel" class="btn btn-del" title="Eliminar">Borrar</button>
+          </div>
+          <div class="subbar-grp">
+            <label class="chk"><input type="checkbox" id="chkGrid" checked /> Cuadrícula</label>
+            <label class="chk"><input type="checkbox" id="chkSnap" checked /> Guías</label>
+            <button type="button" id="btnGuideH" class="btn">+ Guía H</button>
+            <button type="button" id="btnGuideV" class="btn">+ Guía V</button>
+            <button type="button" id="btnZoomOut" class="btn">−</button>
+            <span id="zoomLbl" style="font-family:var(--f-mono);font-weight:700;min-width:38px;text-align:center;">100%</span>
+            <button type="button" id="btnZoomIn" class="btn">+</button>
+          </div>
+        </div>
+
+        <div id="alertsBox" class="alerts"></div>
+
+        <div class="ruler-grid">
+          <div class="ruler-corner">mm</div>
+          <canvas id="rulerTop" class="ruler-h"></canvas>
+          <canvas id="rulerLeft" class="ruler-v"></canvas>
+          <div id="viewport" class="viewport">
+            <div id="sheet" class="sheet">
+              <div id="gridLayer" class="grid-layer"></div>
+              <div id="marginLayer" class="margin-layer"></div>
+              <div id="guidesLayer"></div>
+              <div id="labelsLayer"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT PANEL -->
+      <aside class="side-right" aria-label="Inspector de propiedades">
+        <div class="tabs-bar tabs-right">
+          <button type="button" class="tab-item active" data-rtab="props"><span>Propiedades</span></button>
+          <button type="button" class="tab-item" data-rtab="layers"><span>Capas</span></button>
+          <button type="button" class="tab-item" data-rtab="sheet"><span>Hoja / Calib.</span></button>
+        </div>
+
+        <div id="rtab-props" class="side-scroll">
+          <div id="noElBox" class="box" style="text-align:center;color:var(--ink-2);">
+            Selecciona un elemento en la etiqueta para editar sus propiedades.
+          </div>
+
+          <div id="elPropsBox" style="display:none;flex-direction:column;gap:8px;">
+            <div class="box">
+              <h3 class="box-title">
+                <span>Posición, Tamaño y Rotación</span>
+                <label class="chk"><input type="checkbox" id="pLock" /> Bloquear</label>
+              </h3>
+              <div class="g2">
+                <div><label class="lbl" for="pX">X (mm)</label><input type="number" id="pX" class="inp" step="0.5" /></div>
+                <div><label class="lbl" for="pY">Y (mm)</label><input type="number" id="pY" class="inp" step="0.5" /></div>
+                <div><label class="lbl" for="pW">Ancho (mm)</label><input type="number" id="pW" class="inp" step="0.5" min="2" /></div>
+                <div><label class="lbl" for="pH">Alto (mm)</label><input type="number" id="pH" class="inp" step="0.5" min="2" /></div>
+                <div><label class="lbl" for="pRot">Rotación (°)</label><input type="number" id="pRot" class="inp" step="1" min="-180" max="180" /></div>
+                <div><label class="lbl" for="pOp">Opacidad (%)</label><input type="number" id="pOp" class="inp" step="5" min="5" max="100" /></div>
+              </div>
+            </div>
+
+            <div id="pTextBox" class="box" style="display:none;">
+              <h3 class="box-title">Texto y Tipografía</h3>
+              <div class="g2">
+                <div class="span2"><textarea id="pText" class="ta" rows="2"></textarea></div>
+                <div>
+                  <label class="lbl" for="pFont">Fuente</label>
+                  <select id="pFont" class="sel">
+                    <option value="sans">Sans</option>
+                    <option value="serif">Serif</option>
+                    <option value="mono">Mono</option>
+                    <option value="display">Display</option>
+                  </select>
+                </div>
+                <div><label class="lbl" for="pSize">Tamaño (pt)</label><input type="number" id="pSize" class="inp" min="5" max="96" step="0.5" /></div>
+                <div><label class="lbl" for="pSpacing">Espaciado (px)</label><input type="number" id="pSpacing" class="inp" min="-3" max="15" step="0.2" /></div>
+                <div>
+                  <label class="lbl" for="pValign">Alineación V</label>
+                  <select id="pValign" class="sel">
+                    <option value="flex-start">Superior</option>
+                    <option value="center">Centro</option>
+                    <option value="flex-end">Inferior</option>
+                  </select>
+                </div>
+              </div>
+              <div class="g3" style="margin-top:5px;">
+                <button type="button" id="fBold" class="btn"><b>B</b></button>
+                <button type="button" id="fItalic" class="btn"><i>I</i></button>
+                <button type="button" id="fUnder" class="btn"><u>U</u></button>
+                <button type="button" id="fStrike" class="btn"><s>S</s></button>
+                <button type="button" id="aLeft" class="btn">Izq</button>
+                <button type="button" id="aCenter" class="btn">Cen</button>
+                <button type="button" id="aRight" class="btn">Der</button>
+                <button type="button" id="fFit" class="btn span2" style="grid-column:span 2;">Ajustar texto</button>
+              </div>
+              <div class="g2" style="margin-top:5px;">
+                <div><label class="lbl" for="pColor">Color texto</label><input type="color" id="pColor" class="inp" /></div>
+                <div><label class="lbl" for="pBg">Fondo texto</label><input type="color" id="pBg" class="inp" /></div>
+              </div>
+            </div>
+
+            <div id="pShapeBox" class="box" style="display:none;">
+              <h3 class="box-title">Forma y Bordes</h3>
+              <div class="g2">
+                <div><label class="lbl" for="pFill">Relleno</label><input type="color" id="pFill" class="inp" /></div>
+                <div><label class="lbl" for="pStroke">Contorno</label><input type="color" id="pStroke" class="inp" /></div>
+                <div class="span2"><label class="lbl" for="pStrokeW">Grosor (mm)</label><input type="number" id="pStrokeW" class="inp" min="0" max="8" step="0.25" /></div>
+              </div>
+            </div>
+
+            <div class="box">
+              <h3 class="box-title">Alineación y Orden</h3>
+              <div class="g3">
+                <button type="button" id="alCenterH" class="btn">Centrar H</button>
+                <button type="button" id="alCenterV" class="btn">Centrar V</button>
+                <button type="button" id="alDist" class="btn">Distribuir</button>
+                <button type="button" id="zFront" class="btn">Al frente</button>
+                <button type="button" id="zBack" class="btn">Al fondo</button>
+                <button type="button" id="btnGroup" class="btn">Agrupar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="rtab-layers" class="side-scroll" style="display:none;">
+          <div class="box">
+            <h3 class="box-title">Objetos en Etiqueta</h3>
+            <div id="layersList" style="display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
+          <div class="box">
+            <h3 class="box-title">Etiquetas y Forma</h3>
+            <div class="g2">
+              <div><label class="lbl" for="selLabelIdx">Etiqueta activa</label><select id="selLabelIdx" class="sel"></select></div>
+              <div>
+                <label class="lbl" for="lblShape">Forma</label>
+                <select id="lblShape" class="sel">
+                  <option value="round">Redondeada</option>
+                  <option value="rect">Rectangular</option>
+                  <option value="square">Cuadrada</option>
+                  <option value="circle">Circular</option>
+                  <option value="oval">Ovalada</option>
+                </select>
+              </div>
+              <div><label class="lbl" for="lblRadius">Radio (mm)</label><input type="number" id="lblRadius" class="inp" min="0" max="40" step="0.5" value="3" /></div>
+              <div><label class="lbl" for="lblBorder">Borde</label><input type="color" id="lblBorder" class="inp" value="#8ea3bc" /></div>
+              <div class="span2"><button type="button" id="btnReplicate" class="btn btn-pri" style="width:100%;">Replicar diseño en toda la hoja</button></div>
+              <button type="button" id="btnCopyLabel" class="btn">Copiar a selección</button>
+              <button type="button" id="btnDupLabel" class="btn">Duplicar etiqueta</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rtab-sheet" class="side-scroll" style="display:none;">
+          <div id="singleCfgBox" class="box">
+            <h3 class="box-title">Etiqueta Individual (mm)</h3>
+            <div class="g2">
+              <div><label class="lbl" for="sW">Ancho (mm)</label><input type="number" id="sW" class="inp" value="100" min="15" max="400" /></div>
+              <div><label class="lbl" for="sH">Alto (mm)</label><input type="number" id="sH" class="inp" value="60" min="15" max="400" /></div>
+              <div class="span2">
+                <label class="lbl" for="sOrient">Orientación</label>
+                <select id="sOrient" class="sel">
+                  <option value="landscape">Horizontal</option>
+                  <option value="portrait">Vertical</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="sheetCfgBox" class="box" style="display:none;">
+            <h3 class="box-title">Hoja Múltiple</h3>
+            <div class="g2">
+              <div>
+                <label class="lbl" for="paperFmt">Papel</label>
+                <select id="paperFmt" class="sel">
+                  <option value="A4">A4 (210×297)</option>
+                  <option value="A5">A5 (148×210)</option>
+                  <option value="LETTER">Carta (215.9×279.4)</option>
+                  <option value="CUSTOM">Personalizado</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="countPreset">Cantidad</label>
+                <select id="countPreset" class="sel">
+                  <option value="1">1</option><option value="2">2</option><option value="4">4</option>
+                  <option value="6">6</option><option value="8">8</option><option value="10" selected>10</option>
+                  <option value="12">12</option><option value="14">14</option><option value="16">16</option>
+                  <option value="20">20</option><option value="24">24</option><option value="custom">Personalizada</option>
+                </select>
+              </div>
+              <div id="customPaperRow" style="display:none;grid-column:span 2;" class="g2">
+                <div><label class="lbl" for="pWmm">Ancho papel</label><input type="number" id="pWmm" class="inp" value="210" /></div>
+                <div><label class="lbl" for="pHmm">Alto papel</label><input type="number" id="pHmm" class="inp" value="297" /></div>
+              </div>
+              <div><label class="lbl" for="gCols">Columnas</label><input type="number" id="gCols" class="inp" value="2" min="1" max="12" /></div>
+              <div><label class="lbl" for="gRows">Filas</label><input type="number" id="gRows" class="inp" value="5" min="1" max="20" /></div>
+              <div><label class="lbl" for="lWMm">Ancho etiq.</label><input type="number" id="lWMm" class="inp" value="90" step="0.5" /></div>
+              <div><label class="lbl" for="lHMm">Alto etiq.</label><input type="number" id="lHMm" class="inp" value="48" step="0.5" /></div>
+              <div><label class="lbl" for="gapX">Sep. X (mm)</label><input type="number" id="gapX" class="inp" value="6" step="0.5" /></div>
+              <div><label class="lbl" for="gapY">Sep. Y (mm)</label><input type="number" id="gapY" class="inp" value="4" step="0.5" /></div>
+              <div><label class="lbl" for="mTop">Margen Sup.</label><input type="number" id="mTop" class="inp" value="15" step="0.5" /></div>
+              <div><label class="lbl" for="mBot">Margen Inf.</label><input type="number" id="mBot" class="inp" value="15" step="0.5" /></div>
+              <div><label class="lbl" for="mLeft">Margen Izq.</label><input type="number" id="mLeft" class="inp" value="12" step="0.5" /></div>
+              <div><label class="lbl" for="mRight">Margen Der.</label><input type="number" id="mRight" class="inp" value="12" step="0.5" /></div>
+              <div class="span2">
+                <label class="lbl" for="gAlign">Alineación hoja</label>
+                <select id="gAlign" class="sel">
+                  <option value="center">Centrada</option>
+                  <option value="top-left">Superior izquierda</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="box">
+            <h3 class="box-title">Calibración Impresora (mm)</h3>
+            <div class="g2">
+              <div><label class="lbl" for="calX">Offset X</label><input type="number" id="calX" class="inp" value="0" step="0.5" /></div>
+              <div><label class="lbl" for="calY">Offset Y</label><input type="number" id="calY" class="inp" value="0" step="0.5" /></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- STATUS BAR -->
+    <footer class="statusbar">
+      <div class="statusbar-grp">
+        <span>Etiquetas: <strong id="stCount">1</strong></span>
+        <span>Formato: <strong id="stPaper">Individual</strong></span>
+        <span>Tamaño: <strong id="stDims">100.0 × 60.0 mm</strong></span>
+      </div>
+      <div class="statusbar-grp">
+        <span>Zoom: <strong id="stZoom">100%</strong></span>
+        <span id="stSave">Autoguardado listo</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PRINT PREVIEW MODAL -->
+  <div id="printModal" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-hd">
+        <span>Vista Previa e Impresión a Escala Real (100%)</span>
+        <button type="button" id="btnClosePrint" class="tb-btn" style="height:22px;padding:0 6px;">✕</button>
+      </div>
+      <div class="modal-bd">
+        <div class="g3">
+          <div><label class="lbl" for="prCopies">Copias</label><input type="number" id="prCopies" class="inp" value="1" min="1" max="50" /></div>
+          <div>
+            <label class="lbl" for="prOrient">Orientación</label>
+            <select id="prOrient" class="sel">
+              <option value="portrait">Vertical</option>
+              <option value="landscape">Horizontal</option>
+            </select>
+          </div>
+          <div>
+            <label class="lbl" for="prScope">Alcance</label>
+            <select id="prScope" class="sel">
+              <option value="all">Hoja completa</option>
+              <option value="active">Etiqueta activa</option>
+              <option value="selected">Seleccionadas</option>
+            </select>
+          </div>
+        </div>
+        <div id="prSummary" class="box" style="background:#fff;"></div>
+      </div>
+      <div class="modal-ft">
+        <button type="button" id="btnCancelPrint" class="btn">Cerrar</button>
+        <button type="button" id="btnDoPrint" class="btn btn-pri">Imprimir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       LABEL DESIGNER ENGINE — PURE VANILLA JS (SINGLE FILE labelgem.html)
+       ======================================================================== */
+    (function () {
+      "use strict";
+
+      const PX_MM = 96 / 25.4;
+      const KEY_PROJ = "labelgem_proj_v1";
+      const KEY_TPLS = "labelgem_tpls_v1";
+
+      const FONTS = {
+        sans: '"Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+        serif: 'Georgia, "Times New Roman", Times, serif',
+        mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+        display: '"Trebuchet MS", "Arial Rounded MT Bold", "Segoe UI", sans-serif'
+      };
+
+      const PAPERS = {
+        A4: { w: 210, h: 297 },
+        A5: { w: 148, h: 210 },
+        LETTER: { w: 215.9, h: 279.4 }
+      };
+
+      const SVGS = [
+        { id: "shield", name: "Escudo", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' },
+        { id: "box", name: "Caja", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>' },
+        { id: "truck", name: "Envío", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>' },
+        { id: "tag", name: "Precio", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>' },
+        { id: "cpu", name: "TI", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>' },
+        { id: "cable", name: "Red", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' },
+        { id: "leaf", name: "Bio", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>' },
+        { id: "alert", name: "Aviso", svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' }
+      ];
+
+      function uid(prefix) {
+        return (prefix || "el_") + Math.random().toString(36).slice(2, 9);
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      /* ======================================================================
+         STANDARD ISO/IEC 18004 QR CODE & STANDARD CODE 128 BARCODE ENGINES
+         ====================================================================== */
+      function encodeUtf8Bytes(text) {
+        if (typeof TextEncoder !== "undefined") {
+          return Array.from(new TextEncoder().encode(String(text || "")));
+        }
+        const out = [];
+        const s = unescape(encodeURIComponent(String(text || "")));
+        for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i) & 0xff);
+        return out;
+      }
+
+      const QR_EC_TABLE = {
+        // [version]: { M: [totalCodewords, ecCodewordsPerBlock, numBlocks1, dataPerBlock1, numBlocks2, dataPerBlock2], Q: [...] }
+        1: { M: [26, 10, 1, 16, 0, 0], Q: [26, 13, 1, 13, 0, 0] },
+        2: { M: [44, 16, 1, 28, 0, 0], Q: [44, 22, 1, 22, 0, 0] },
+        3: { M: [70, 26, 1, 44, 0, 0], Q: [70, 18, 2, 17, 0, 0] },
+        4: { M: [100, 18, 2, 32, 0, 0], Q: [100, 26, 2, 24, 0, 0] },
+        5: { M: [134, 24, 2, 43, 0, 0], Q: [134, 18, 2, 15, 2, 16] },
+        6: { M: [172, 16, 4, 27, 0, 0], Q: [172, 24, 4, 19, 0, 0] }
+      };
+
+      const QR_ALIGN_CENTERS = {
+        1: [],
+        2: [6, 18],
+        3: [6, 22],
+        4: [6, 26],
+        5: [6, 30],
+        6: [6, 34]
+      };
+
+      const GF256_EXP = new Uint8Array(512);
+      const GF256_LOG = new Uint8Array(256);
+      (function initGf256() {
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          GF256_EXP[i] = x;
+          GF256_LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) GF256_EXP[i] = GF256_EXP[i - 255];
+      })();
+
+      function gfMul(a, b) {
+        if (a === 0 || b === 0) return 0;
+        return GF256_EXP[(GF256_LOG[a] + GF256_LOG[b]) % 255];
+      }
+
+      function rsGeneratorPoly(ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const root = GF256_EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], root);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsComputeEc(dataBytes, ecLen) {
+        const gen = rsGeneratorPoly(ecLen);
+        const msg = dataBytes.concat(new Array(ecLen).fill(0));
+        for (let i = 0; i < dataBytes.length; i++) {
+          const factor = msg[i];
+          if (factor !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              msg[i + j] ^= gfMul(gen[j], factor);
+            }
+          }
+        }
+        return msg.slice(dataBytes.length);
+      }
+
+      function buildQrCodewords(rawText, level) {
+        const bytes = encodeUtf8Bytes(rawText);
+        const ecLevel = level === "Q" ? "Q" : "M";
+        const versions = [1, 2, 3, 4, 5, 6];
+
+        for (const ver of versions) {
+          const spec = QR_EC_TABLE[ver][ecLevel];
+          const [totalCw, ecPerBlock, b1, d1, b2, d2] = spec;
+          const totalDataCw = b1 * d1 + b2 * d2;
+          const charCountBits = ver <= 9 ? 8 : 16;
+          // Byte mode indicator (0100) + char count + 8 bits/byte + terminator (up to 4 bits)
+          const maxPayloadBytes = Math.floor((totalDataCw * 8 - 4 - charCountBits) / 8);
+          if (bytes.length > maxPayloadBytes) continue;
+
+          const bits = [];
+          const pushBits = (val, len) => {
+            for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+          };
+
+          pushBits(0b0100, 4); // Byte mode
+          pushBits(bytes.length, charCountBits);
+          for (const byte of bytes) pushBits(byte, 8);
+
+          const targetBitLen = totalDataCw * 8;
+          const termLen = Math.min(4, Math.max(0, targetBitLen - bits.length));
+          pushBits(0, termLen);
+          while (bits.length % 8 !== 0 && bits.length < targetBitLen) bits.push(0);
+
+          const dataCw = [];
+          for (let i = 0; i + 7 < bits.length; i += 8) {
+            let cw = 0;
+            for (let b = 0; b < 8; b++) cw = (cw << 1) | bits[i + b];
+            dataCw.push(cw);
+          }
+          const pads = [0xec, 0x11];
+          let pIdx = 0;
+          while (dataCw.length < totalDataCw) {
+            dataCw.push(pads[pIdx % 2]);
+            pIdx++;
+          }
+
+          const dataBlocks = [];
+          const ecBlocks = [];
+          let offset = 0;
+          for (let i = 0; i < b1; i++) {
+            const blk = dataCw.slice(offset, offset + d1);
+            offset += d1;
+            dataBlocks.push(blk);
+            ecBlocks.push(rsComputeEc(blk, ecPerBlock));
+          }
+          for (let i = 0; i < b2; i++) {
+            const blk = dataCw.slice(offset, offset + d2);
+            offset += d2;
+            dataBlocks.push(blk);
+            ecBlocks.push(rsComputeEc(blk, ecPerBlock));
+          }
+
+          const interleaved = [];
+          const maxDataLen = Math.max(d1, d2 || 0);
+          for (let i = 0; i < maxDataLen; i++) {
+            for (const blk of dataBlocks) {
+              if (i < blk.length) interleaved.push(blk[i]);
+            }
+          }
+          for (let i = 0; i < ecPerBlock; i++) {
+            for (const ecBlk of ecBlocks) {
+              if (i < ecBlk.length) interleaved.push(ecBlk[i]);
+            }
+          }
+
+          const finalBits = [];
+          for (const cw of interleaved) {
+            for (let b = 7; b >= 0; b--) finalBits.push((cw >>> b) & 1);
+          }
+          const remBits = ver === 2 || ver === 3 || ver === 4 || ver === 5 || ver === 6 ? 7 : 0;
+          for (let i = 0; i < remBits; i++) finalBits.push(0);
+
+          return { version: ver, level: ecLevel, bits: finalBits, totalCodewords: totalCw };
+        }
+        return null;
+      }
+
+      function computeFormatBits(ecLevel, maskId) {
+        // M = 00, Q = 11 in ISO/IEC 18004 format indicator
+        const ecBits = ecLevel === "Q" ? 0b11 : 0b00;
+        const data5 = ((ecBits << 3) | (maskId & 0x7)) & 0x1f;
+        let rem = data5 << 10;
+        const gen = 0x537; // x^10 + x^8 + x^5 + x^4 + x^2 + x + 1
+        for (let i = 14; i >= 10; i--) {
+          if ((rem >>> i) & 1) rem ^= gen << (i - 10);
+        }
+        return (((data5 << 10) | (rem & 0x3ff)) ^ 0x5412) & 0x7fff;
+      }
+
+      function applyQrMask(maskId, r, c) {
+        switch (maskId) {
+          case 0: return (r + c) % 2 === 0;
+          case 1: return r % 2 === 0;
+          case 2: return c % 3 === 0;
+          case 3: return (r + c) % 3 === 0;
+          case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+          case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+          case 6: return ((((r * c) % 2) + ((r * c) % 3)) % 2) === 0;
+          case 7: return ((((r + c) % 2) + ((r * c) % 3)) % 2) === 0;
+          default: return (r + c) % 2 === 0;
+        }
+      }
+
+      function scoreQrMatrix(mat, size) {
+        let penalty = 0;
+
+        // Rule 1: runs of 5+ same-color modules in rows and columns
+        for (let r = 0; r < size; r++) {
+          let run = 1;
+          for (let c = 1; c < size; c++) {
+            if (mat[r][c] === mat[r][c - 1]) {
+              run++;
+            } else {
+              if (run >= 5) penalty += 3 + (run - 5);
+              run = 1;
+            }
+          }
+          if (run >= 5) penalty += 3 + (run - 5);
+        }
+        for (let c = 0; c < size; c++) {
+          let run = 1;
+          for (let r = 1; r < size; r++) {
+            if (mat[r][c] === mat[r - 1][c]) {
+              run++;
+            } else {
+              if (run >= 5) penalty += 3 + (run - 5);
+              run = 1;
+            }
+          }
+          if (run >= 5) penalty += 3 + (run - 5);
+        }
+
+        // Rule 2: 2x2 same-color blocks
+        for (let r = 0; r < size - 1; r++) {
+          for (let c = 0; c < size - 1; c++) {
+            const v = mat[r][c];
+            if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) {
+              penalty += 3;
+            }
+          }
+        }
+
+        // Rule 3: finder-like 1:1:3:1:1 patterns (10111010000 or 00001011101)
+        const pA = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+        const pB = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+        const matchPat = (arr) => {
+          for (let i = 0; i <= arr.length - 11; i++) {
+            let okA = true, okB = true;
+            for (let k = 0; k < 11; k++) {
+              if (arr[i + k] !== pA[k]) okA = false;
+              if (arr[i + k] !== pB[k]) okB = false;
+            }
+            if (okA || okB) return true;
+          }
+          return false;
+        };
+        for (let r = 0; r < size; r++) {
+          if (matchPat(mat[r].map((x) => (x ? 1 : 0)))) penalty += 40;
+        }
+        for (let c = 0; c < size; c++) {
+          const col = [];
+          for (let r = 0; r < size; r++) col.push(mat[r][c] ? 1 : 0);
+          if (matchPat(col)) penalty += 40;
+        }
+
+        // Rule 4: dark module balance
+        let darkCount = 0;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (mat[r][c]) darkCount++;
+          }
+        }
+        const pct = (darkCount * 100) / (size * size);
+        penalty += Math.floor(Math.abs(pct - 50) / 5) * 10;
+        return penalty;
+      }
+
+      function generateStandardQrMatrix(rawText, level) {
+        const encoded = buildQrCodewords(rawText || "https://labelgem.local", level || "M");
+        if (!encoded) return null;
+
+        const ver = encoded.version;
+        const size = ver * 4 + 17;
+        const grid = Array.from({ length: size }, () => Array(size).fill(false));
+        const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+        const setFunc = (r, c, dark) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            grid[r][c] = Boolean(dark);
+            reserved[r][c] = true;
+          }
+        };
+
+        // 7x7 Finder patterns + 1-module white separators
+        const placeFinder = (r0, c0) => {
+          for (let r = -1; r <= 7; r++) {
+            for (let c = -1; c <= 7; c++) {
+              const rr = r0 + r, cc = c0 + c;
+              if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+              const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+              const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+              const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+              setFunc(rr, cc, inBox && (isBorder || isCenter));
+            }
+          }
+        };
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        // Alignment patterns for version >= 2
+        const centers = QR_ALIGN_CENTERS[ver] || [];
+        if (centers.length > 0) {
+          for (const ar of centers) {
+            for (const ac of centers) {
+              // Skip overlap with finder patterns
+              if ((ar <= 8 && ac <= 8) || (ar <= 8 && ac >= size - 9) || (ar >= size - 9 && ac <= 8)) continue;
+              for (let dr = -2; dr <= 2; dr++) {
+                for (let dc = -2; dc <= 2; dc++) {
+                  const isEdge = Math.abs(dr) === 2 || Math.abs(dc) === 2;
+                  const isMid = dr === 0 && dc === 0;
+                  setFunc(ar + dr, ac + dc, isEdge || isMid);
+                }
+              }
+            }
+          }
+        }
+
+        // Timing patterns along row 6 and col 6
+        for (let i = 8; i < size - 8; i++) {
+          const bit = i % 2 === 0;
+          setFunc(6, i, bit);
+          setFunc(i, 6, bit);
+        }
+
+        // Dark module at (4 * version + 9, 8)
+        setFunc(4 * ver + 9, 8, true);
+
+        // Reserve format information cells (without setting final bits yet)
+        const reserveFormatCells = () => {
+          for (let i = 0; i <= 8; i++) {
+            if (i !== 6) {
+              reserved[8][i] = true;
+              reserved[i][8] = true;
+            }
+          }
+          for (let i = 0; i < 8; i++) reserved[8][size - 1 - i] = true;
+          for (let i = 0; i < 7; i++) reserved[size - 1 - i][8] = true;
+        };
+        reserveFormatCells();
+
+        // Zigzag data placement from bottom-right upwards
+        let bitIdx = 0;
+        let upward = true;
+        for (let col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col = 5;
+          const rows = upward
+            ? Array.from({ length: size }, (_, k) => size - 1 - k)
+            : Array.from({ length: size }, (_, k) => k);
+          for (const r of rows) {
+            for (const dc of [0, -1]) {
+              const c = col + dc;
+              if (c < 0 || c >= size || reserved[r][c]) continue;
+              const bit = bitIdx < encoded.bits.length ? encoded.bits[bitIdx] === 1 : false;
+              grid[r][c] = bit;
+              bitIdx++;
+            }
+          }
+          upward = !upward;
+        }
+
+        // Evaluate masks 0..7 and pick lowest penalty
+        let bestMask = 0;
+        let bestScore = Infinity;
+        let bestMatrix = null;
+
+        const writeFormatBits = (mGrid, fmtBits) => {
+          // Horizontal format bits around top-left and bottom-left/top-right
+          const hCoords = [
+            [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+            [8, size - 8], [8, size - 7], [8, size - 6], [8, size - 5], [8, size - 4], [8, size - 3], [8, size - 2], [8, size - 1]
+          ];
+          const vCoords = [
+            [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [7, 8], [8, 8],
+            [size - 7, 8], [size - 6, 8], [size - 5, 8], [size - 4, 8], [size - 3, 8], [size - 2, 8], [size - 1, 8]
+          ];
+          for (let b = 0; b < 15; b++) {
+            const bit = ((fmtBits >>> (14 - b)) & 1) === 1;
+            const [hr, hc] = hCoords[b];
+            mGrid[hr][hc] = bit;
+            const [vr, vc] = vCoords[b];
+            mGrid[vr][vc] = bit;
+          }
+        };
+
+        for (let maskId = 0; maskId < 8; maskId++) {
+          const cand = grid.map((row) => row.slice());
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (!reserved[r][c] && applyQrMask(maskId, r, c)) {
+                cand[r][c] = !cand[r][c];
+              }
+            }
+          }
+          const fmt = computeFormatBits(encoded.level, maskId);
+          writeFormatBits(cand, fmt);
+          const sc = scoreQrMatrix(cand, size);
+          if (sc < bestScore) {
+            bestScore = sc;
+            bestMask = maskId;
+            bestMatrix = cand;
+          }
+        }
+
+        return { matrix: bestMatrix, size, version: ver, level: encoded.level, mask: bestMask, quietZone: 4 };
+      }
+
+      function drawQrCanvas(canvas, text, fg, level) {
+        const qr = generateStandardQrMatrix(text, level || "M");
+        const qz = qr ? qr.quietZone : 4;
+        const n = qr ? qr.size : 21;
+        const totalModules = n + qz * 2;
+        const px = Math.max(180, totalModules * 8);
+
+        canvas.width = px;
+        canvas.height = px;
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, px, px);
+
+        if (!qr) return;
+
+        // Integer-snapped module grid inside mandatory quiet zone (>= 4 modules)
+        const modPx = Math.max(1, Math.floor(px / totalModules));
+        const usedPx = modPx * totalModules;
+        const originX = Math.floor((px - usedPx) / 2);
+        const originY = Math.floor((px - usedPx) / 2);
+
+        ctx.fillStyle = fg || "#000000";
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (qr.matrix[r][c]) {
+              const x = originX + (c + qz) * modPx;
+              const y = originY + (r + qz) * modPx;
+              ctx.fillRect(x, y, modPx, modPx);
+            }
+          }
+        }
+      }
+
+      // Standard Code 128 character table (values 0..106, each 11 modules: bar, space, bar, space, bar, space)
+      const CODE128_PATTERNS = [
+        "212222", "222122", "222221", "121223", "121322", "131222", "122213", "122312", "132212", "221213",
+        "221312", "231212", "112232", "122132", "122231", "113222", "123122", "123221", "223211", "221132",
+        "221231", "213212", "223112", "312131", "311222", "321122", "321221", "312212", "322112", "322211",
+        "212123", "212321", "232121", "111323", "131123", "131321", "112313", "132113", "132311", "211313",
+        "231113", "231311", "112133", "112331", "132131", "113123", "113321", "133121", "313121", "211331",
+        "231131", "213113", "213311", "213131", "311123", "311321", "331121", "312113", "312311", "332111",
+        "314111", "221411", "431111", "111224", "111422", "121124", "121421", "141122", "141221", "112214",
+        "112412", "122114", "122411", "142112", "142211", "241211", "221114", "413111", "241112", "134111",
+        "111242", "121142", "121241", "114212", "124112", "124211", "411212", "421112", "421211", "212141",
+        "214121", "412121", "111143", "111341", "131141", "114113", "114311", "411113", "411311", "113141",
+        "114131", "311141", "411131", "211412", "211214", "211232"
+      ];
+      const CODE128_STOP = "2331112"; // 13 modules (2+3+3+1+1+1+2)
+
+      function code128ValueForB(chCode) {
+        if (chCode >= 32 && chCode <= 127) return chCode - 32;
+        return 0;
+      }
+
+      function encodeStandardCode128(rawText) {
+        const text = String(rawText || "APLI-001");
+        const values = [];
+        let i = 0;
+
+        const isDigitPairAt = (idx) => {
+          return idx + 1 < text.length &&
+            text.charCodeAt(idx) >= 48 && text.charCodeAt(idx) <= 57 &&
+            text.charCodeAt(idx + 1) >= 48 && text.charCodeAt(idx + 1) <= 57;
+        };
+
+        let mode = isDigitPairAt(0) ? "C" : "B";
+        values.push(mode === "C" ? 105 : 104); // Start Code C (105) or Start Code B (104)
+
+        while (i < text.length) {
+          if (mode === "C") {
+            if (isDigitPairAt(i)) {
+              const pair = parseInt(text.slice(i, i + 2), 10);
+              values.push(pair);
+              i += 2;
+            } else {
+              // Switch from Code C to Code B (100)
+              values.push(100);
+              mode = "B";
+            }
+          } else {
+            // In Code B: switch to Code C (99) if a run of 4+ digits starts
+            if (isDigitPairAt(i) && isDigitPairAt(i + 2)) {
+              values.push(99);
+              mode = "C";
+            } else {
+              values.push(code128ValueForB(text.charCodeAt(i)));
+              i += 1;
+            }
+          }
+        }
+
+        // Modulo-103 checksum: start value + sum(value_k * position_k) for k = 1..n
+        let checksumAcc = values[0];
+        for (let k = 1; k < values.length; k++) {
+          checksumAcc += values[k] * k;
+        }
+        const checkDigit = checksumAcc % 103;
+        values.push(checkDigit);
+
+        const barRuns = [];
+        for (const v of values) {
+          const pat = CODE128_PATTERNS[v] || CODE128_PATTERNS[0];
+          for (let j = 0; j < pat.length; j++) {
+            barRuns.push({ width: Number(pat[j]), isBar: j % 2 === 0 });
+          }
+        }
+        for (let j = 0; j < CODE128_STOP.length; j++) {
+          barRuns.push({ width: Number(CODE128_STOP[j]), isBar: j % 2 === 0 });
+        }
+
+        const totalModules = barRuns.reduce((acc, r) => acc + r.width, 0);
+        return { runs: barRuns, totalModules, checkDigit, values };
+      }
+
+      function drawBarcodeCanvas(canvas, val, type, fg, showTxt) {
+        const str = String(val || "APLI-001");
+        const quietModules = 10; // Standard Code 128 quiet zone >= 10 modules each side
+        const enc = encodeStandardCode128(str);
+        const fullModules = enc.totalModules + quietModules * 2;
+
+        const modPx = 2; // Crisp integer pixel width per module
+        const w = fullModules * modPx;
+        const textBandH = showTxt ? 22 : 8;
+        const padTop = 8;
+        const barH = 72;
+        const h = padTop + barH + textBandH;
+
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+
+        // Pure white background & quiet zone (top, bottom, left >= 10 mod, right >= 10 mod)
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+
+        let curX = quietModules * modPx;
+        ctx.fillStyle = fg || "#000000";
+        for (const run of enc.runs) {
+          const rw = run.width * modPx;
+          if (run.isBar) {
+            ctx.fillRect(curX, padTop, rw, barH);
+          }
+          curX += rw;
+        }
+
+        if (showTxt) {
+          ctx.fillStyle = fg || "#000000";
+          ctx.font = "700 13px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(str, w / 2, padTop + barH + textBandH / 2 + 1);
+        }
+      }
+
+      /* ======================================================================
+         ELEMENTS, TEMPLATES & PROJECT STATE
+         ====================================================================== */
+      function makeEl(p) {
+        return Object.assign({
+          id: uid("el_"), type: "text", xMm: 4, yMm: 4, wMm: 40, hMm: 10,
+          rotation: 0, opacity: 1, locked: false, groupId: null,
+          text: "Texto", fontFamily: "sans", fontSizePt: 10,
+          bold: false, italic: false, underline: false, strikethrough: false,
+          textAlign: "left", vAlign: "center", letterSpacing: 0,
+          color: "#142033", bgColor: "transparent",
+          shapeKind: "rect", fillColor: "#e7f0fc", strokeColor: "#0f294a", strokeWidthMm: 0.4,
+          src: "", svgMarkup: "", lockAspect: true,
+          codeValue: "APLI-001", codeType: "code128", showCodeText: true
+        }, p);
+      }
+
+      const TEMPLATES = [
+        { cat: "Identificación", name: "Credencial Corporativa", desc: "Nombre, cargo y referencia (85×54 mm)", mode: "sheet", count: 10, cols: 2, rows: 5, lw: 85, lh: 54,
+          els: [
+            makeEl({ type: "shape", shapeKind: "rect", xMm: 0, yMm: 0, wMm: 85, hMm: 8, fillColor: "#0f294a", strokeWidthMm: 0 }),
+            makeEl({ text: "IDENTIFICACIÓN", xMm: 4, yMm: 1.5, wMm: 77, hMm: 5, fontSizePt: 7.5, bold: true, color: "#fff" }),
+            makeEl({ text: "Elena Navarro", xMm: 4, yMm: 12, wMm: 77, hMm: 10, fontSizePt: 14, bold: true }),
+            makeEl({ text: "Diseño Editorial · ID-01", xMm: 4, yMm: 24, wMm: 77, hMm: 8, fontSizePt: 9.5, color: "#4e5e74" })
+          ]
+        },
+        { cat: "Direcciones", name: "Dirección Postal", desc: "Destinatario en hoja (70×36 mm)", mode: "sheet", count: 14, cols: 2, rows: 7, lw: 70, lh: 36,
+          els: [makeEl({ text: "DESTINATARIO\nCarlos Ruiz\nC/ Mayor 18, 2º A\n28013 Madrid", xMm: 4, yMm: 4, wMm: 62, hMm: 28, fontSizePt: 9 })]
+        },
+        { cat: "Productos", name: "Producto con QR", desc: "Marca y código QR (90×60 mm)", mode: "single", sw: 90, sh: 60,
+          els: [
+            makeEl({ type: "shape", shapeKind: "frame", xMm: 2, yMm: 2, wMm: 86, hMm: 56, fillColor: "transparent", strokeColor: "#1b7a4b", strokeWidthMm: 0.6 }),
+            makeEl({ text: "RESERVA BOTÁNICA", xMm: 6, yMm: 7, wMm: 54, hMm: 10, fontSizePt: 13, bold: true, fontFamily: "serif", color: "#1b7a4b" }),
+            makeEl({ text: "250 ml · Artesanal", xMm: 6, yMm: 20, wMm: 54, hMm: 9, fontSizePt: 9.5 }),
+            makeEl({ type: "qr", codeValue: "https://labelgem.local/p1", xMm: 63, yMm: 10, wMm: 20, hMm: 20 })
+          ]
+        },
+        { cat: "Inventario", name: "Inventario + Barras", desc: "Ubicación y código de barras", mode: "sheet", count: 16, cols: 4, rows: 4, lw: 44, lh: 56,
+          els: [
+            makeEl({ text: "INVENTARIO · A1", xMm: 2, yMm: 3, wMm: 40, hMm: 8, fontSizePt: 8, bold: true, textAlign: "center" }),
+            makeEl({ type: "barcode", codeValue: "INV-00101", xMm: 3, yMm: 16, wMm: 38, hMm: 22 })
+          ]
+        },
+        { cat: "Carpetas", name: "Lomo de Carpeta", desc: "Archivador horizontal", mode: "sheet", count: 8, cols: 1, rows: 8, lw: 180, lh: 26,
+          els: [
+            makeEl({ type: "shape", shapeKind: "rect", xMm: 0, yMm: 0, wMm: 10, hMm: 26, fillColor: "#1d63b8", strokeWidthMm: 0 }),
+            makeEl({ text: "ARCHIVO GENERAL — 2026", xMm: 14, yMm: 5, wMm: 160, hMm: 15, fontSizePt: 12, bold: true })
+          ]
+        },
+        { cat: "Escolares", name: "Etiqueta Escolar", desc: "Nombre y curso", mode: "sheet", count: 20, cols: 2, rows: 10, lw: 78, lh: 22,
+          els: [makeEl({ text: "Nombre: ___________________\nCurso: ____________________", xMm: 3, yMm: 3, wMm: 72, hMm: 16, fontSizePt: 8.5 })]
+        },
+        { cat: "Informática", name: "Activo Informático", desc: "Hostname y QR", mode: "sheet", count: 16, cols: 4, rows: 4, lw: 45, lh: 52,
+          els: [
+            makeEl({ text: "PC-LT-042\n192.168.1.42", xMm: 3, yMm: 3, wMm: 39, hMm: 14, fontSizePt: 8, fontFamily: "mono", bold: true }),
+            makeEl({ type: "qr", codeValue: "PC-LT-042", xMm: 12.5, yMm: 22, wMm: 20, hMm: 20 })
+          ]
+        },
+        { cat: "Telecom", name: "Cableado / Patch", desc: "Puerto y categoría", mode: "sheet", count: 24, cols: 3, rows: 8, lw: 55, lh: 22,
+          els: [makeEl({ text: "RACK1-P12 · CAT6A", xMm: 3, yMm: 5, wMm: 49, hMm: 12, fontSizePt: 9, fontFamily: "mono", bold: true })]
+        },
+        { cat: "Almacén", name: "Caja de Almacén", desc: "Lote y barras", mode: "sheet", count: 8, cols: 2, rows: 4, lw: 92, lh: 60,
+          els: [
+            makeEl({ text: "LOTE L-2026 · CAJA 01", xMm: 4, yMm: 5, wMm: 84, hMm: 12, fontSizePt: 11, bold: true }),
+            makeEl({ type: "barcode", codeValue: "BOX202601", xMm: 12, yMm: 22, wMm: 68, hMm: 26 })
+          ]
+        },
+        { cat: "Precios", name: "Precio y PVP", desc: "Etiqueta comercial", mode: "sheet", count: 20, cols: 4, rows: 5, lw: 45, lh: 42,
+          els: [
+            makeEl({ text: "OFERTA", xMm: 4, yMm: 4, wMm: 37, hMm: 7, fontSizePt: 7.5, bold: true, color: "#b82c2c" }),
+            makeEl({ text: "19,95 €", xMm: 4, yMm: 13, wMm: 37, hMm: 15, fontSizePt: 16, bold: true })
+          ]
+        },
+        { cat: "Envío", name: "Envío / Paquetería", desc: "Origen, destino y barras", mode: "single", sw: 100, sh: 130,
+          els: [
+            makeEl({ type: "shape", shapeKind: "frame", xMm: 3, yMm: 3, wMm: 94, hMm: 124, fillColor: "transparent", strokeColor: "#142033", strokeWidthMm: 0.5 }),
+            makeEl({ text: "ENVÍO EXPRESS\nPara: Laura Gil\nAv. Constitución 12, 46009", xMm: 7, yMm: 8, wMm: 86, hMm: 45, fontSizePt: 10.5, bold: true }),
+            makeEl({ type: "barcode", codeValue: "SHP900123", xMm: 12, yMm: 72, wMm: 76, hMm: 34 })
+          ]
+        }
+      ];
+
+      function newProject() {
+        const base = [
+          makeEl({ id: "e1", text: "LABEL DESIGNER", xMm: 6, yMm: 7, wMm: 88, hMm: 13, fontSizePt: 14, bold: true, color: "#0f294a" }),
+          makeEl({ id: "e2", text: "Etiquetas individuales y hojas en milímetros", xMm: 6, yMm: 22, wMm: 88, hMm: 9, fontSizePt: 9.5, color: "#4e5e74" }),
+          makeEl({ id: "e3", type: "shape", shapeKind: "rect", xMm: 6, yMm: 35, wMm: 32, hMm: 11, fillColor: "#e7f0fc", strokeColor: "#1d63b8", strokeWidthMm: 0.4 }),
+          makeEl({ id: "e4", text: "REF-001", xMm: 7, yMm: 36.5, wMm: 30, hMm: 8, fontSizePt: 8.5, bold: true, textAlign: "center", color: "#1d63b8" })
+        ];
+        return {
+          mode: "single",
+          single: { widthMm: 100, heightMm: 60, orientation: "landscape", shape: "round", cornerRadiusMm: 3, borderColor: "#8ea3bc", elements: base },
+          sheet: {
+            paperPreset: "A4", paperWidthMm: 210, paperHeightMm: 297,
+            presetCount: "10", labelCount: 10, cols: 2, rows: 5,
+            labelWidthMm: 90, labelHeightMm: 48, gapXMm: 6, gapYMm: 4,
+            marginTopMm: 15, marginBottomMm: 15, marginLeftMm: 12, marginRightMm: 12,
+            gridAlign: "center", shape: "round", cornerRadiusMm: 3, borderColor: "#8ea3bc",
+            labels: Array.from({ length: 10 }, () => base.map((el) => Object.assign({}, el, { id: uid("el_") })))
+          },
+          activeLabelIndex: 0,
+          selectedLabelIndices: [0],
+          selectedElementIds: [],
+          clipboard: [],
+          guides: [{ id: "gh1", axis: "h", posMm: 10 }, { id: "gv1", axis: "v", posMm: 10 }],
+          showGrid: true,
+          snapToGuides: true,
+          zoom: 1,
+          calibration: { offsetXMm: 0, offsetYMm: 0 }
+        };
+      }
+
+      let proj = newProject();
+      let undoStack = [];
+      let redoStack = [];
+      let customTpls = [];
+
+      function snapshot() { return JSON.parse(JSON.stringify(proj)); }
+
+      function pushUndo() {
+        undoStack.push(snapshot());
+        if (undoStack.length > 35) undoStack.shift();
+        redoStack = [];
+        syncUndoButtons();
+        saveLocal();
+      }
+
+      function syncUndoButtons() {
+        document.getElementById("btnUndo").disabled = undoStack.length === 0;
+        document.getElementById("btnRedo").disabled = redoStack.length === 0;
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(KEY_PROJ, JSON.stringify(proj));
+          document.getElementById("stSave").textContent = "Guardado " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        } catch (_) {}
+      }
+
+      function loadLocal() {
+        try {
+          const raw = localStorage.getItem(KEY_PROJ);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && p.single && p.sheet) proj = Object.assign(newProject(), p);
+          }
+          const tRaw = localStorage.getItem(KEY_TPLS);
+          if (tRaw) {
+            const arr = JSON.parse(tRaw);
+            if (Array.isArray(arr)) customTpls = arr;
+          }
+        } catch (_) {}
+      }
+
+      function activeEls() {
+        if (proj.mode === "single") return proj.single.elements;
+        const idx = Math.max(0, Math.min(proj.activeLabelIndex, proj.sheet.labels.length - 1));
+        if (!proj.sheet.labels[idx]) proj.sheet.labels[idx] = [];
+        return proj.sheet.labels[idx];
+      }
+
+      function labelDimsMm() {
+        if (proj.mode === "single") {
+          let w = Number(proj.single.widthMm) || 100;
+          let h = Number(proj.single.heightMm) || 60;
+          if (proj.single.orientation === "portrait" && w > h) [w, h] = [h, w];
+          if (proj.single.orientation === "landscape" && h > w) [w, h] = [h, w];
+          return { w, h };
+        }
+        return { w: Number(proj.sheet.labelWidthMm) || 90, h: Number(proj.sheet.labelHeightMm) || 48 };
+      }
+
+      function ensureLabelCount() {
+        const target = Math.max(1, Number(proj.sheet.labelCount) || 1);
+        const src = proj.sheet.labels[proj.activeLabelIndex] || proj.single.elements || [];
+        while (proj.sheet.labels.length < target) {
+          proj.sheet.labels.push(src.map((e) => Object.assign({}, e, { id: uid("el_") })));
+        }
+        if (proj.sheet.labels.length > target) proj.sheet.labels.length = target;
+        if (proj.activeLabelIndex >= target) proj.activeLabelIndex = 0;
+      }
+
+      function computeSlots() {
+        const s = proj.sheet;
+        const cnt = Math.max(1, Number(s.labelCount) || 1);
+        const cols = Math.min(Math.max(1, Number(s.cols) || 1), cnt);
+        const rows = Math.min(Math.max(1, Number(s.rows) || 1), Math.ceil(cnt / cols));
+        const lw = Number(s.labelWidthMm) || 80;
+        const lh = Number(s.labelHeightMm) || 40;
+        const gx = Number(s.gapXMm) || 0;
+        const gy = Number(s.gapYMm) || 0;
+        const mt = Number(s.marginTopMm) || 0, mb = Number(s.marginBottomMm) || 0;
+        const ml = Number(s.marginLeftMm) || 0, mr = Number(s.marginRightMm) || 0;
+        const pw = Number(s.paperWidthMm) || 210, ph = Number(s.paperHeightMm) || 297;
+
+        const gw = cols * lw + Math.max(0, cols - 1) * gx;
+        const gh = rows * lh + Math.max(0, rows - 1) * gy;
+        let x0 = ml, y0 = mt;
+        if (s.gridAlign === "center") {
+          x0 = ml + Math.max(0, (pw - ml - mr - gw) / 2);
+          y0 = mt + Math.max(0, (ph - mt - mb - gh) / 2);
+        }
+
+        const ox = Number(proj.calibration.offsetXMm) || 0;
+        const oy = Number(proj.calibration.offsetYMm) || 0;
+        const slots = [];
+        for (let i = 0; i < cnt; i++) {
+          const c = i % cols, r = Math.floor(i / cols);
+          const xMm = x0 + c * (lw + gx) + ox;
+          const yMm = y0 + r * (lh + gy) + oy;
+          const outPaper = xMm < 0 || yMm < 0 || xMm + lw > pw || yMm + lh > ph;
+          const outMargin = xMm < ml - 0.01 || yMm < mt - 0.01 || xMm + lw > pw - mr + 0.01 || yMm + lh > ph - mb + 0.01;
+          slots.push({ index: i, xMm, yMm, wMm: lw, hMm: lh, outPaper, outMargin });
+        }
+        return slots;
+      }
+
+      function shapeRadiusCss(shape, radMm, wMm, hMm) {
+        if (shape === "circle" || shape === "oval") return "50%";
+        if (shape === "square") return Math.min(radMm, Math.min(wMm, hMm) * 0.15) + "mm";
+        if (shape === "round") return (Number(radMm) || 3) + "mm";
+        return "0mm";
+      }
+
+      function shapeSvg(el) {
+        const w = Math.max(1, el.wMm), h = Math.max(1, el.hMm);
+        const sw = Number(el.strokeWidthMm) || 0;
+        const fill = el.fillColor || "transparent";
+        const stroke = el.strokeColor || "#0f294a";
+        if (el.shapeKind === "line") {
+          return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none"><line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="${stroke}" stroke-width="${Math.max(0.3, sw)}" /></svg>`;
+        }
+        if (el.shapeKind === "arrow") {
+          const head = Math.min(h * 0.45, w * 0.2, 6);
+          return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none"><line x1="0" y1="${h / 2}" x2="${Math.max(0, w - head)}" y2="${h / 2}" stroke="${stroke}" stroke-width="${Math.max(0.3, sw)}" /><polygon points="${w},${h / 2} ${Math.max(0, w - head)},${h / 2 - head * 0.7} ${Math.max(0, w - head)},${h / 2 + head * 0.7}" fill="${stroke}" /></svg>`;
+        }
+        if (el.shapeKind === "circle" || el.shapeKind === "ellipse") {
+          return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none"><ellipse cx="${w / 2}" cy="${h / 2}" rx="${Math.max(0.5, w / 2 - sw / 2)}" ry="${Math.max(0.5, h / 2 - sw / 2)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" /></svg>`;
+        }
+        if (el.shapeKind === "frame") {
+          const ins = Math.max(1.5, sw + 1);
+          return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none"><rect x="${sw / 2}" y="${sw / 2}" width="${Math.max(0.5, w - sw)}" height="${Math.max(0.5, h - sw)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" /><rect x="${ins}" y="${ins}" width="${Math.max(0.5, w - ins * 2)}" height="${Math.max(0.5, h - ins * 2)}" fill="none" stroke="${stroke}" stroke-width="${Math.max(0.2, sw * 0.5)}" /></svg>`;
+        }
+        return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none"><rect x="${sw / 2}" y="${sw / 2}" width="${Math.max(0.5, w - sw)}" height="${Math.max(0.5, h - sw)}" rx="1.2" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" /></svg>`;
+      }
+
+      function makeElNode(el, isActive, isSel) {
+        const d = document.createElement("div");
+        d.className = "el-item" + (isSel ? " selected" : "") + (el.locked ? " locked" : "");
+        d.dataset.id = el.id;
+        d.style.left = (el.xMm * PX_MM) + "px";
+        d.style.top = (el.yMm * PX_MM) + "px";
+        d.style.width = (el.wMm * PX_MM) + "px";
+        d.style.height = (el.hMm * PX_MM) + "px";
+        d.style.opacity = String(el.opacity ?? 1);
+        d.style.transform = `rotate(${el.rotation || 0}deg)`;
+
+        if (el.type === "text") {
+          d.style.display = "flex";
+          d.style.alignItems = el.vAlign || "center";
+          d.style.justifyContent = el.textAlign === "center" ? "center" : el.textAlign === "right" ? "flex-end" : "flex-start";
+          d.style.textAlign = el.textAlign || "left";
+          d.style.fontFamily = FONTS[el.fontFamily] || FONTS.sans;
+          d.style.fontSize = (el.fontSizePt || 10) + "pt";
+          d.style.fontWeight = el.bold ? "700" : "400";
+          d.style.fontStyle = el.italic ? "italic" : "normal";
+          const dec = [];
+          if (el.underline) dec.push("underline");
+          if (el.strikethrough) dec.push("line-through");
+          d.style.textDecoration = dec.join(" ") || "none";
+          d.style.letterSpacing = (el.letterSpacing || 0) + "px";
+          d.style.color = el.color || "#142033";
+          d.style.backgroundColor = el.bgColor && el.bgColor !== "transparent" ? el.bgColor : "transparent";
+          d.style.whiteSpace = "pre-wrap";
+          d.style.wordBreak = "break-word";
+          d.style.overflow = "hidden";
+          d.style.padding = "1px 2px";
+          d.textContent = el.text || "";
+
+          if (isActive && !el.locked) {
+            d.addEventListener("dblclick", (e) => {
+              e.stopPropagation();
+              const ta = document.createElement("textarea");
+              ta.value = el.text || "";
+              ta.style.cssText = "width:100%;height:100%;resize:none;border:1px solid #1d63b8;background:#fff;color:#142033;";
+              d.innerHTML = "";
+              d.appendChild(ta);
+              ta.focus();
+              const finish = () => {
+                pushUndo();
+                el.text = ta.value;
+                render();
+                syncInspector();
+              };
+              ta.addEventListener("blur", finish);
+              ta.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); ta.blur(); } });
+            });
+          }
+        } else if (el.type === "image") {
+          if (el.svgMarkup) {
+            d.innerHTML = `<div style="width:100%;height:100%;color:${el.strokeColor || "#0f294a"}">${el.svgMarkup}</div>`;
+          } else if (el.src) {
+            const img = document.createElement("img");
+            img.src = el.src;
+            img.alt = "Logo";
+            img.style.cssText = `width:100%;height:100%;object-fit:${el.lockAspect ? "contain" : "fill"};pointer-events:none;`;
+            d.appendChild(img);
+          }
+        } else if (el.type === "shape") {
+          d.innerHTML = shapeSvg(el);
+        } else if (el.type === "qr") {
+          const c = document.createElement("canvas");
+          c.style.cssText = "width:100%;height:100%;display:block;";
+          drawQrCanvas(c, el.codeValue, el.strokeColor);
+          d.appendChild(c);
+        } else if (el.type === "barcode") {
+          const c = document.createElement("canvas");
+          c.style.cssText = "width:100%;height:100%;display:block;";
+          drawBarcodeCanvas(c, el.codeValue, el.codeType, el.strokeColor, el.showCodeText);
+          d.appendChild(c);
+        }
+
+        if (isActive && isSel && !el.locked) {
+          ["nw", "ne", "sw", "se"].forEach((dir) => {
+            const h = document.createElement("div");
+            h.className = `handle h-${dir}`;
+            h.dataset.handle = dir;
+            h.dataset.id = el.id;
+            d.appendChild(h);
+          });
+          const rh = document.createElement("div");
+          rh.className = "rot-handle";
+          rh.dataset.rotId = el.id;
+          d.appendChild(rh);
+        }
+        return d;
+      }
+
+      /* ======================================================================
+         RENDERING & RULERS / GUIDES
+         ====================================================================== */
+      function render() {
+        const isSingle = proj.mode === "single";
+        document.getElementById("btnModeSingle").classList.toggle("btn-pri", isSingle);
+        document.getElementById("btnModeSheet").classList.toggle("btn-pri", !isSingle);
+        document.getElementById("singleCfgBox").style.display = isSingle ? "block" : "none";
+        document.getElementById("sheetCfgBox").style.display = isSingle ? "none" : "block";
+
+        ensureLabelCount();
+        const dims = labelDimsMm();
+        const sheetWmm = isSingle ? dims.w + 20 : Number(proj.sheet.paperWidthMm) || 210;
+        const sheetHmm = isSingle ? dims.h + 20 : Number(proj.sheet.paperHeightMm) || 297;
+
+        const sheetEl = document.getElementById("sheet");
+        sheetEl.style.width = (sheetWmm * PX_MM) + "px";
+        sheetEl.style.height = (sheetHmm * PX_MM) + "px";
+        sheetEl.style.transform = `scale(${proj.zoom})`;
+
+        const gridLayer = document.getElementById("gridLayer");
+        if (proj.showGrid) {
+          const gStep = 5 * PX_MM;
+          gridLayer.style.display = "block";
+          gridLayer.style.backgroundImage = "linear-gradient(to right, rgba(29,99,184,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(29,99,184,0.14) 1px, transparent 1px)";
+          gridLayer.style.backgroundSize = `${gStep}px ${gStep}px`;
+        } else {
+          gridLayer.style.display = "none";
+        }
+
+        const marginLayer = document.getElementById("marginLayer");
+        if (!isSingle) {
+          const mt = (Number(proj.sheet.marginTopMm) || 0) * PX_MM;
+          const ml = (Number(proj.sheet.marginLeftMm) || 0) * PX_MM;
+          const mr = (Number(proj.sheet.marginRightMm) || 0) * PX_MM;
+          const mb = (Number(proj.sheet.marginBottomMm) || 0) * PX_MM;
+          marginLayer.style.display = "block";
+          marginLayer.style.left = ml + "px";
+          marginLayer.style.top = mt + "px";
+          marginLayer.style.width = Math.max(0, sheetWmm * PX_MM - ml - mr) + "px";
+          marginLayer.style.height = Math.max(0, sheetHmm * PX_MM - mt - mb) + "px";
+        } else {
+          marginLayer.style.display = "none";
+        }
+
+        const alerts = document.getElementById("alertsBox");
+        alerts.innerHTML = "";
+
+        const labelsLayer = document.getElementById("labelsLayer");
+        labelsLayer.innerHTML = "";
+
+        if (isSingle) {
+          const lx = Math.max(4, (sheetWmm - dims.w) / 2) + (Number(proj.calibration.offsetXMm) || 0);
+          const ly = Math.max(4, (sheetHmm - dims.h) / 2) + (Number(proj.calibration.offsetYMm) || 0);
+          const ov = proj.single.elements.filter((e) => e.xMm < -0.1 || e.yMm < -0.1 || e.xMm + e.wMm > dims.w + 0.1 || e.yMm + e.hMm > dims.h + 0.1);
+          if (ov.length) alerts.innerHTML += `<div class="alert-box">Aviso: ${ov.length} elemento(s) superan la etiqueta (${dims.w}×${dims.h} mm).</div>`;
+
+          const slot = document.createElement("div");
+          slot.className = "slot active" + (ov.length ? " overflow" : "");
+          slot.style.left = (lx * PX_MM) + "px";
+          slot.style.top = (ly * PX_MM) + "px";
+          slot.style.width = (dims.w * PX_MM) + "px";
+          slot.style.height = (dims.h * PX_MM) + "px";
+          slot.style.borderRadius = shapeRadiusCss(proj.single.shape, proj.single.cornerRadiusMm, dims.w, dims.h);
+          slot.style.borderColor = proj.single.borderColor || "#8ea3bc";
+
+          const surf = document.createElement("div");
+          surf.className = "slot-surface";
+          surf.style.borderRadius = slot.style.borderRadius;
+          surf.dataset.lidx = "0";
+          proj.single.elements.forEach((el) => surf.appendChild(makeElNode(el, true, proj.selectedElementIds.includes(el.id))));
+          slot.appendChild(surf);
+          labelsLayer.appendChild(slot);
+        } else {
+          const slots = computeSlots();
+          let outP = 0, outM = 0, outE = 0;
+          slots.forEach((sl) => {
+            if (sl.outPaper) outP++; else if (sl.outMargin) outM++;
+            const els = proj.sheet.labels[sl.index] || [];
+            const ov = els.filter((e) => e.xMm < -0.1 || e.yMm < -0.1 || e.xMm + e.wMm > sl.wMm + 0.1 || e.yMm + e.hMm > sl.hMm + 0.1);
+            outE += ov.length;
+
+            const isAct = sl.index === proj.activeLabelIndex;
+            const slot = document.createElement("div");
+            slot.className = "slot" + (isAct ? " active" : "") + (ov.length ? " overflow" : "");
+            slot.dataset.lidx = String(sl.index);
+            slot.style.left = (sl.xMm * PX_MM) + "px";
+            slot.style.top = (sl.yMm * PX_MM) + "px";
+            slot.style.width = (sl.wMm * PX_MM) + "px";
+            slot.style.height = (sl.hMm * PX_MM) + "px";
+            slot.style.borderRadius = shapeRadiusCss(proj.sheet.shape, proj.sheet.cornerRadiusMm, sl.wMm, sl.hMm);
+            slot.style.borderColor = isAct ? "#1d63b8" : (proj.sheet.borderColor || "#8ea3bc");
+            if (proj.selectedLabelIndices.includes(sl.index) && !isAct) {
+              slot.style.outline = "2px solid rgba(27,122,75,0.5)";
+            }
+
+            const num = document.createElement("span");
+            num.className = "slot-num";
+            num.textContent = `#${sl.index + 1}`;
+            slot.appendChild(num);
+
+            const surf = document.createElement("div");
+            surf.className = "slot-surface";
+            surf.style.borderRadius = slot.style.borderRadius;
+            surf.dataset.lidx = String(sl.index);
+
+            slot.addEventListener("mousedown", (e) => {
+              if (e.shiftKey) {
+                const p = proj.selectedLabelIndices.indexOf(sl.index);
+                if (p >= 0) proj.selectedLabelIndices.splice(p, 1); else proj.selectedLabelIndices.push(sl.index);
+              } else {
+                proj.activeLabelIndex = sl.index;
+                proj.selectedLabelIndices = [sl.index];
+                proj.selectedElementIds = [];
+              }
+              render();
+              syncInspector();
+            });
+
+            els.forEach((el) => surf.appendChild(makeElNode(el, isAct, isAct && proj.selectedElementIds.includes(el.id))));
+            slot.appendChild(surf);
+            labelsLayer.appendChild(slot);
+          });
+
+          if (outP) alerts.innerHTML += `<div class="alert-box err">Error: ${outP} etiqueta(s) exceden el tamaño del papel (${sheetWmm}×${sheetHmm} mm).</div>`;
+          else if (outM) alerts.innerHTML += `<div class="alert-box">Aviso: ${outM} etiqueta(s) exceden los márgenes imprimibles.</div>`;
+          if (outE) alerts.innerHTML += `<div class="alert-box">Aviso: ${outE} elemento(s) sobresalen de su etiqueta.</div>`;
+        }
+
+        renderGuides();
+        renderRulers();
+        renderLayers();
+        document.getElementById("stCount").textContent = String(isSingle ? 1 : proj.sheet.labelCount);
+        document.getElementById("stPaper").textContent = isSingle ? "Individual" : `${proj.sheet.paperPreset} (${sheetWmm}×${sheetHmm} mm)`;
+        document.getElementById("stDims").textContent = `${dims.w.toFixed(1)} × ${dims.h.toFixed(1)} mm`;
+        document.getElementById("stZoom").textContent = `${Math.round(proj.zoom * 100)}%`;
+        document.getElementById("zoomLbl").textContent = `${Math.round(proj.zoom * 100)}%`;
+      }
+
+      function renderGuides() {
+        const gl = document.getElementById("guidesLayer");
+        gl.innerHTML = "";
+        proj.guides.forEach((g) => {
+          const line = document.createElement("div");
+          line.className = "guide " + g.axis;
+          if (g.axis === "h") line.style.top = (g.posMm * PX_MM) + "px";
+          else line.style.left = (g.posMm * PX_MM) + "px";
+          line.addEventListener("mousedown", (e) => {
+            e.stopPropagation();
+            const r = document.getElementById("sheet").getBoundingClientRect();
+            const move = (ev) => {
+              const px = g.axis === "h" ? (ev.clientY - r.top) / proj.zoom : (ev.clientX - r.left) / proj.zoom;
+              g.posMm = Math.max(0, Math.round((px / PX_MM) * 2) / 2);
+              renderGuides();
+            };
+            const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); saveLocal(); };
+            window.addEventListener("mousemove", move);
+            window.addEventListener("mouseup", up);
+          });
+          line.addEventListener("dblclick", (e) => {
+            e.stopPropagation();
+            proj.guides = proj.guides.filter((x) => x.id !== g.id);
+            renderGuides();
+            saveLocal();
+          });
+          gl.appendChild(line);
+        });
+      }
+
+      function renderRulers() {
+        const rc = document.querySelector(".ruler-grid");
+        const w = Math.max(120, rc.clientWidth - 20);
+        const h = Math.max(120, rc.clientHeight - 20);
+        const top = document.getElementById("rulerTop");
+        const left = document.getElementById("rulerLeft");
+        top.width = w; top.height = 20; left.width = 20; left.height = h;
+
+        const tctx = top.getContext("2d");
+        tctx.fillStyle = "#fff"; tctx.fillRect(0, 0, w, 20);
+        tctx.strokeStyle = "#9fb0c4"; tctx.fillStyle = "#4e5e74"; tctx.font = "9px ui-monospace, monospace";
+        const maxX = Math.ceil(w / (PX_MM * proj.zoom)) + 10;
+        for (let mm = 0; mm <= maxX; mm += 5) {
+          const x = mm * PX_MM * proj.zoom;
+          const maj = mm % 10 === 0;
+          tctx.beginPath(); tctx.moveTo(x, 20); tctx.lineTo(x, maj ? 9 : 15); tctx.stroke();
+          if (maj) tctx.fillText(String(mm), x + 2, 8);
+        }
+
+        const lctx = left.getContext("2d");
+        lctx.fillStyle = "#fff"; lctx.fillRect(0, 0, 20, h);
+        lctx.strokeStyle = "#9fb0c4"; lctx.fillStyle = "#4e5e74"; lctx.font = "9px ui-monospace, monospace";
+        const maxY = Math.ceil(h / (PX_MM * proj.zoom)) + 10;
+        for (let mm = 0; mm <= maxY; mm += 5) {
+          const y = mm * PX_MM * proj.zoom;
+          const maj = mm % 10 === 0;
+          lctx.beginPath(); lctx.moveTo(20, y); lctx.lineTo(maj ? 9 : 15, y); lctx.stroke();
+          if (maj) {
+            lctx.save(); lctx.translate(8, y + 10); lctx.rotate(-Math.PI / 2); lctx.fillText(String(mm), 0, 0); lctx.restore();
+          }
+        }
+      }
+
+      /* ======================================================================
+         POINTER MANIPULATION (DRAG, RESIZE, ROTATE & SNAP TO GUIDES)
+         ====================================================================== */
+      function snapVal(v, axis) {
+        if (!proj.snapToGuides) return v;
+        for (const g of proj.guides) {
+          if (g.axis === axis && Math.abs(v - g.posMm) <= 1.5) return g.posMm;
+        }
+        return v;
+      }
+
+      function initPointer() {
+        document.getElementById("labelsLayer").addEventListener("mousedown", (e) => {
+          const rot = e.target.closest(".rot-handle");
+          if (rot) {
+            e.preventDefault(); e.stopPropagation();
+            const el = activeEls().find((x) => x.id === rot.dataset.rotId);
+            if (!el || el.locked) return;
+            pushUndo();
+            const r = document.querySelector(`.el-item[data-id="${el.id}"]`).getBoundingClientRect();
+            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            const mv = (ev) => {
+              el.rotation = Math.round((Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI) + 90;
+              render(); syncInspector();
+            };
+            const up = () => { window.removeEventListener("mousemove", mv); window.removeEventListener("mouseup", up); };
+            window.addEventListener("mousemove", mv); window.addEventListener("mouseup", up);
+            return;
+          }
+
+          const hnd = e.target.closest(".handle");
+          if (hnd) {
+            e.preventDefault(); e.stopPropagation();
+            const el = activeEls().find((x) => x.id === hnd.dataset.id);
+            if (!el || el.locked) return;
+            pushUndo();
+            const sx = e.clientX, sy = e.clientY;
+            const orig = { x: el.xMm, y: el.yMm, w: el.wMm, h: el.hMm };
+            const dir = hnd.dataset.handle;
+            const mv = (ev) => {
+              const dx = (ev.clientX - sx) / (PX_MM * proj.zoom);
+              const dy = (ev.clientY - sy) / (PX_MM * proj.zoom);
+              let nw = orig.w, nh = orig.h, nx = orig.x, ny = orig.y;
+              if (dir.includes("e")) nw = Math.max(3, orig.w + dx);
+              if (dir.includes("s")) nh = Math.max(3, orig.h + dy);
+              if (dir.includes("w")) { nw = Math.max(3, orig.w - dx); nx = orig.x + (orig.w - nw); }
+              if (dir.includes("n")) { nh = Math.max(3, orig.h - dy); ny = orig.y + (orig.h - nh); }
+              el.xMm = Math.round(nx * 2) / 2; el.yMm = Math.round(ny * 2) / 2;
+              el.wMm = Math.round(nw * 2) / 2; el.hMm = Math.round(nh * 2) / 2;
+              render(); syncInspector();
+            };
+            const up = () => { window.removeEventListener("mousemove", mv); window.removeEventListener("mouseup", up); };
+            window.addEventListener("mousemove", mv); window.addEventListener("mouseup", up);
+            return;
+          }
+
+          const item = e.target.closest(".el-item");
+          if (item) {
+            const surf = item.closest(".slot-surface");
+            if (surf && proj.mode === "sheet") {
+              const idx = Number(surf.dataset.lidx);
+              if (idx !== proj.activeLabelIndex) { proj.activeLabelIndex = idx; proj.selectedLabelIndices = [idx]; }
+            }
+            const id = item.dataset.id;
+            if (e.shiftKey) {
+              const p = proj.selectedElementIds.indexOf(id);
+              if (p >= 0) proj.selectedElementIds.splice(p, 1); else proj.selectedElementIds.push(id);
+            } else if (!proj.selectedElementIds.includes(id)) {
+              proj.selectedElementIds = [id];
+            }
+            render(); syncInspector();
+
+            const target = activeEls().find((x) => x.id === id);
+            if (target && !target.locked) {
+              e.preventDefault();
+              let didSnap = false;
+              const sx = e.clientX, sy = e.clientY;
+              const startMap = {};
+              activeEls().forEach((x) => {
+                if (proj.selectedElementIds.includes(x.id) && !x.locked) startMap[x.id] = { x: x.xMm, y: x.yMm };
+              });
+              const mv = (ev) => {
+                if (!didSnap) { pushUndo(); didSnap = true; }
+                const dx = (ev.clientX - sx) / (PX_MM * proj.zoom);
+                const dy = (ev.clientY - sy) / (PX_MM * proj.zoom);
+                activeEls().forEach((x) => {
+                  const st = startMap[x.id];
+                  if (!st) return;
+                  let nx = Math.round((st.x + dx) * 2) / 2;
+                  let ny = Math.round((st.y + dy) * 2) / 2;
+                  if (x.id === id) { nx = snapVal(nx, "v"); ny = snapVal(ny, "h"); }
+                  x.xMm = nx; x.yMm = ny;
+                });
+                render(); syncInspector();
+              };
+              const up = () => { window.removeEventListener("mousemove", mv); window.removeEventListener("mouseup", up); };
+              window.addEventListener("mousemove", mv); window.addEventListener("mouseup", up);
+            }
+          } else {
+            proj.selectedElementIds = [];
+            render(); syncInspector();
+          }
+        });
+      }
+
+      /* ======================================================================
+         INSPECTOR, LAYERS & TEMPLATES
+         ====================================================================== */
+      function selectedEl() {
+        if (!proj.selectedElementIds.length) return null;
+        const id = proj.selectedElementIds[proj.selectedElementIds.length - 1];
+        return activeEls().find((x) => x.id === id) || null;
+      }
+
+      function syncInspector() {
+        const el = selectedEl();
+        document.getElementById("noElBox").style.display = el ? "none" : "block";
+        document.getElementById("elPropsBox").style.display = el ? "flex" : "none";
+        if (!el) return;
+
+        document.getElementById("pX").value = el.xMm;
+        document.getElementById("pY").value = el.yMm;
+        document.getElementById("pW").value = el.wMm;
+        document.getElementById("pH").value = el.hMm;
+        document.getElementById("pRot").value = el.rotation || 0;
+        document.getElementById("pOp").value = Math.round((el.opacity ?? 1) * 100);
+        document.getElementById("pLock").checked = Boolean(el.locked);
+
+        document.getElementById("pTextBox").style.display = el.type === "text" ? "block" : "none";
+        document.getElementById("pShapeBox").style.display = el.type === "shape" ? "block" : "none";
+
+        if (el.type === "text") {
+          document.getElementById("pText").value = el.text || "";
+          document.getElementById("pFont").value = el.fontFamily || "sans";
+          document.getElementById("pSize").value = el.fontSizePt || 10;
+          document.getElementById("pSpacing").value = el.letterSpacing || 0;
+          document.getElementById("pValign").value = el.vAlign || "center";
+          document.getElementById("pColor").value = el.color || "#142033";
+          document.getElementById("pBg").value = el.bgColor && el.bgColor !== "transparent" ? el.bgColor : "#ffffff";
+          document.getElementById("fBold").classList.toggle("active", Boolean(el.bold));
+          document.getElementById("fItalic").classList.toggle("active", Boolean(el.italic));
+          document.getElementById("fUnder").classList.toggle("active", Boolean(el.underline));
+          document.getElementById("fStrike").classList.toggle("active", Boolean(el.strikethrough));
+          document.getElementById("aLeft").classList.toggle("active", el.textAlign === "left");
+          document.getElementById("aCenter").classList.toggle("active", el.textAlign === "center");
+          document.getElementById("aRight").classList.toggle("active", el.textAlign === "right");
+        } else if (el.type === "shape") {
+          document.getElementById("pFill").value = el.fillColor && el.fillColor !== "transparent" ? el.fillColor : "#ffffff";
+          document.getElementById("pStroke").value = el.strokeColor || "#0f294a";
+          document.getElementById("pStrokeW").value = el.strokeWidthMm ?? 0.4;
+        }
+      }
+
+      function renderLayers() {
+        const box = document.getElementById("layersList");
+        const els = activeEls();
+        box.innerHTML = "";
+        [...els].reverse().forEach((el) => {
+          const r = document.createElement("div");
+          r.className = "layer-row" + (proj.selectedElementIds.includes(el.id) ? " active" : "");
+          r.textContent = el.type === "text" ? (el.text || "Texto").slice(0, 24) : `${el.type.toUpperCase()} (${el.wMm}×${el.hMm})`;
+          r.addEventListener("click", () => { proj.selectedElementIds = [el.id]; render(); syncInspector(); });
+          box.appendChild(r);
+        });
+
+        const sel = document.getElementById("selLabelIdx");
+        const cnt = proj.mode === "single" ? 1 : Number(proj.sheet.labelCount) || 1;
+        sel.innerHTML = "";
+        for (let i = 0; i < cnt; i++) {
+          const o = document.createElement("option");
+          o.value = String(i); o.textContent = `Etiqueta #${i + 1}`;
+          if (i === proj.activeLabelIndex) o.selected = true;
+          sel.appendChild(o);
+        }
+
+        const cfg = proj.mode === "single" ? proj.single : proj.sheet;
+        document.getElementById("lblShape").value = cfg.shape || "round";
+        document.getElementById("lblRadius").value = cfg.cornerRadiusMm ?? 3;
+        document.getElementById("lblBorder").value = cfg.borderColor || "#8ea3bc";
+      }
+
+      function renderTemplates() {
+        const cat = document.getElementById("tplCatFilter").value;
+        const list = document.getElementById("tplList");
+        list.innerHTML = "";
+        [...TEMPLATES, ...customTpls].filter((t) => cat === "all" || t.cat === cat).forEach((t) => {
+          const card = document.createElement("div");
+          card.className = "tpl-card";
+          card.innerHTML = `<div class="tpl-head"><span class="tpl-title">${t.name}</span><span class="tpl-cat">${t.cat}</span></div><div class="tpl-desc">${t.desc}</div>`;
+          card.addEventListener("click", () => {
+            pushUndo();
+            const cloned = (t.els || []).map((e) => Object.assign({}, e, { id: uid("el_") }));
+            if (t.mode === "single") {
+              proj.mode = "single";
+              proj.single.widthMm = t.sw || 100;
+              proj.single.heightMm = t.sh || 60;
+              proj.single.elements = cloned;
+            } else {
+              proj.mode = "sheet";
+              proj.sheet.presetCount = String(t.count || 10);
+              proj.sheet.labelCount = Number(t.count) || 10;
+              proj.sheet.cols = t.cols || 2;
+              proj.sheet.rows = t.rows || 5;
+              proj.sheet.labelWidthMm = t.lw || 85;
+              proj.sheet.labelHeightMm = t.lh || 50;
+              proj.sheet.labels = Array.from({ length: proj.sheet.labelCount }, () =>
+                cloned.map((e) => Object.assign({}, e, { id: uid("el_") }))
+              );
+              proj.activeLabelIndex = 0;
+            }
+            proj.selectedElementIds = [];
+            syncInputs(); render(); syncInspector();
+            toast(`Plantilla "${t.name}" cargada.`);
+          });
+          list.appendChild(card);
+        });
+      }
+
+      function syncInputs() {
+        document.getElementById("sW").value = proj.single.widthMm;
+        document.getElementById("sH").value = proj.single.heightMm;
+        document.getElementById("sOrient").value = proj.single.orientation;
+
+        const s = proj.sheet;
+        document.getElementById("paperFmt").value = s.paperPreset;
+        document.getElementById("customPaperRow").style.display = s.paperPreset === "CUSTOM" ? "grid" : "none";
+        document.getElementById("pWmm").value = s.paperWidthMm;
+        document.getElementById("pHmm").value = s.paperHeightMm;
+        document.getElementById("countPreset").value = s.presetCount;
+        document.getElementById("gCols").value = s.cols;
+        document.getElementById("gRows").value = s.rows;
+        document.getElementById("lWMm").value = s.labelWidthMm;
+        document.getElementById("lHMm").value = s.labelHeightMm;
+        document.getElementById("gapX").value = s.gapXMm;
+        document.getElementById("gapY").value = s.gapYMm;
+        document.getElementById("mTop").value = s.marginTopMm;
+        document.getElementById("mBot").value = s.marginBottomMm;
+        document.getElementById("mLeft").value = s.marginLeftMm;
+        document.getElementById("mRight").value = s.marginRightMm;
+        document.getElementById("gAlign").value = s.gridAlign;
+        document.getElementById("calX").value = proj.calibration.offsetXMm;
+        document.getElementById("calY").value = proj.calibration.offsetYMm;
+        document.getElementById("chkGrid").checked = proj.showGrid;
+        document.getElementById("chkSnap").checked = proj.snapToGuides;
+      }
+
+      /* ======================================================================
+         EXPORT ACTIONS (PNG, JPG, SVG, HTML, PDF) & FIXED POPOVER POSITIONING
+         ====================================================================== */
+      function openExportPopover(btn) {
+        const pop = document.getElementById("exportPopover");
+        const willOpen = !pop.classList.contains("is-open");
+        if (!willOpen) {
+          pop.classList.remove("is-open");
+          btn.setAttribute("aria-expanded", "false");
+          return;
+        }
+        const rect = btn.getBoundingClientRect();
+        const popW = 224;
+        const left = Math.max(8, Math.min(window.innerWidth - popW - 8, rect.right - popW));
+        const top = Math.min(window.innerHeight - 190, rect.bottom + 5);
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+        pop.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+      }
+
+      function closeExportPopover() {
+        document.getElementById("exportPopover").classList.remove("is-open");
+        document.getElementById("btnExportTrigger").setAttribute("aria-expanded", "false");
+      }
+
+      function exportRaster(fmt) {
+        const isSingle = proj.mode === "single";
+        const dims = labelDimsMm();
+        const wMm = isSingle ? dims.w + 16 : Number(proj.sheet.paperWidthMm) || 210;
+        const hMm = isSingle ? dims.h + 16 : Number(proj.sheet.paperHeightMm) || 297;
+        const c = document.createElement("canvas");
+        c.width = Math.round(wMm * PX_MM * 2);
+        c.height = Math.round(hMm * PX_MM * 2);
+        const ctx = c.getContext("2d");
+        ctx.scale(2, 2);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, wMm * PX_MM, hMm * PX_MM);
+
+        const slots = isSingle ? [{ index: 0, xMm: 8, yMm: 8, wMm: dims.w, hMm: dims.h }] : computeSlots();
+        slots.forEach((sl) => {
+          const sx = sl.xMm * PX_MM, sy = sl.yMm * PX_MM, sw = sl.wMm * PX_MM, sh = sl.hMm * PX_MM;
+          ctx.strokeStyle = "#8ea3bc"; ctx.strokeRect(sx, sy, sw, sh);
+          const els = isSingle ? proj.single.elements : (proj.sheet.labels[sl.index] || []);
+          els.forEach((el) => {
+            const ex = sx + el.xMm * PX_MM, ey = sy + el.yMm * PX_MM, ew = el.wMm * PX_MM, eh = el.hMm * PX_MM;
+            if (el.type === "shape") {
+              if (el.fillColor && el.fillColor !== "transparent") { ctx.fillStyle = el.fillColor; ctx.fillRect(ex, ey, ew, eh); }
+              if ((el.strokeWidthMm || 0) > 0) { ctx.strokeStyle = el.strokeColor || "#0f294a"; ctx.strokeRect(ex, ey, ew, eh); }
+            } else if (el.type === "text") {
+              ctx.fillStyle = el.color || "#142033";
+              ctx.font = `${el.italic ? "italic " : ""}${el.bold ? "700 " : ""}${el.fontSizePt || 10}pt ${FONTS[el.fontFamily] || FONTS.sans}`;
+              ctx.textAlign = el.textAlign || "left";
+              ctx.textBaseline = "top";
+              const tx = el.textAlign === "center" ? ex + ew / 2 : el.textAlign === "right" ? ex + ew : ex + 2;
+              String(el.text || "").split(/\r?\n/).forEach((ln, i) => ctx.fillText(ln, tx, ey + 2 + i * ((el.fontSizePt || 10) * 1.35)));
+            }
+          });
+        });
+
+        const a = document.createElement("a");
+        a.href = c.toDataURL(fmt === "png" ? "image/png" : "image/jpeg", 0.92);
+        a.download = `label-designer.${fmt}`;
+        a.click();
+        toast(`Exportado ${fmt.toUpperCase()}.`);
+      }
+
+      function exportVector() {
+        const isSingle = proj.mode === "single";
+        const dims = labelDimsMm();
+        const wMm = isSingle ? dims.w + 16 : Number(proj.sheet.paperWidthMm) || 210;
+        const hMm = isSingle ? dims.h + 16 : Number(proj.sheet.paperHeightMm) || 297;
+        const slots = isSingle ? [{ index: 0, xMm: 8, yMm: 8, wMm: dims.w, hMm: dims.h }] : computeSlots();
+        const body = slots.map((s) => `<rect x="${s.xMm}" y="${s.yMm}" width="${s.wMm}" height="${s.hMm}" fill="#fff" stroke="#8ea3bc" stroke-width="0.3" />`).join("\n");
+        const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${wMm} ${hMm}" width="${wMm}mm" height="${hMm}mm">\n${body}\n</svg>`;
+        const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "label-designer.svg"; a.click();
+        URL.revokeObjectURL(url);
+        toast("Exportado SVG.");
+      }
+
+      function exportHtmlDoc() {
+        const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Etiquetas</title><style>@page{margin:0}body{margin:0;background:#fff}</style></head><body>${document.getElementById("labelsLayer").innerHTML}</body></html>`;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "label-designer.html"; a.click();
+        URL.revokeObjectURL(url);
+        toast("Exportado HTML.");
+      }
+
+      /* ======================================================================
+         BIND ALL EVENTS & BOOTSTRAP
+         ====================================================================== */
+      function bindEvents() {
+        // Export dropdown toggle, outside click & Escape
+        const expBtn = document.getElementById("btnExportTrigger");
+        expBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openExportPopover(expBtn);
+        });
+
+        document.addEventListener("click", (e) => {
+          const pop = document.getElementById("exportPopover");
+          if (pop.classList.contains("is-open") && !pop.contains(e.target) && !expBtn.contains(e.target)) {
+            closeExportPopover();
+          }
+        });
+
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closeExportPopover();
+            document.getElementById("printModal").classList.remove("open");
+          }
+        });
+
+        document.querySelectorAll(".export-opt").forEach((opt) => {
+          opt.addEventListener("click", () => {
+            const fmt = opt.dataset.export;
+            closeExportPopover();
+            if (fmt === "png" || fmt === "jpg") exportRaster(fmt);
+            else if (fmt === "svg") exportVector();
+            else if (fmt === "html") exportHtmlDoc();
+            else if (fmt === "pdf") window.print();
+          });
+        });
+
+        // Tabs
+        document.querySelectorAll("[data-ltab]").forEach((b) => {
+          b.addEventListener("click", () => {
+            document.querySelectorAll("[data-ltab]").forEach((x) => x.classList.toggle("active", x === b));
+            ["templates", "text", "images", "shapes", "qr", "barcode"].forEach((id) => {
+              document.getElementById("ltab-" + id).style.display = id === b.dataset.ltab ? "flex" : "none";
+            });
+          });
+        });
+
+        document.querySelectorAll("[data-rtab]").forEach((b) => {
+          b.addEventListener("click", () => {
+            document.querySelectorAll("[data-rtab]").forEach((x) => x.classList.toggle("active", x === b));
+            ["props", "layers", "sheet"].forEach((id) => {
+              document.getElementById("rtab-" + id).style.display = id === b.dataset.rtab ? "flex" : "none";
+            });
+          });
+        });
+
+        // Top actions
+        document.getElementById("btnNew").addEventListener("click", () => {
+          pushUndo();
+          proj = newProject();
+          proj.single.elements = [];
+          proj.sheet.labels = Array.from({ length: proj.sheet.labelCount }, () => []);
+          proj.selectedElementIds = [];
+          syncInputs(); render(); syncInspector(); toast("Nuevo proyecto.");
+        });
+
+        document.getElementById("btnSave").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(proj, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a"); a.href = url; a.download = "labelgem-project.json"; a.click();
+          URL.revokeObjectURL(url); toast("Proyecto JSON guardado.");
+        });
+
+        document.getElementById("btnOpen").addEventListener("click", () => document.getElementById("jsonFileInput").click());
+        document.getElementById("jsonFileInput").addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const p = JSON.parse(String(r.result || "{}"));
+              if (p && p.single && p.sheet) {
+                pushUndo(); proj = Object.assign(newProject(), p); proj.selectedElementIds = [];
+                syncInputs(); render(); syncInspector(); toast("Proyecto cargado.");
+              }
+            } catch (_) { toast("JSON inválido."); }
+          };
+          r.readAsText(f); e.target.value = "";
+        });
+
+        document.getElementById("btnUndo").addEventListener("click", () => {
+          if (!undoStack.length) return;
+          redoStack.push(snapshot()); proj = undoStack.pop(); proj.selectedElementIds = [];
+          syncUndoButtons(); syncInputs(); render(); syncInspector();
+        });
+
+        document.getElementById("btnRedo").addEventListener("click", () => {
+          if (!redoStack.length) return;
+          undoStack.push(snapshot()); proj = redoStack.pop(); proj.selectedElementIds = [];
+          syncUndoButtons(); syncInputs(); render(); syncInspector();
+        });
+
+        // Print modal
+        const pm = document.getElementById("printModal");
+        document.getElementById("btnPrintOpen").addEventListener("click", () => {
+          const d = labelDimsMm();
+          const cnt = proj.mode === "single" ? 1 : proj.sheet.labelCount;
+          document.getElementById("prSummary").textContent = `${proj.mode === "single" ? "Individual" : "Hoja"} · ${cnt} etiqueta(s) · ${d.w}×${d.h} mm · Offset (${proj.calibration.offsetXMm}, ${proj.calibration.offsetYMm}) mm`;
+          pm.classList.add("open");
+        });
+        document.getElementById("btnClosePrint").addEventListener("click", () => pm.classList.remove("open"));
+        document.getElementById("btnCancelPrint").addEventListener("click", () => pm.classList.remove("open"));
+        document.getElementById("btnDoPrint").addEventListener("click", () => { pm.classList.remove("open"); window.print(); });
+
+        // Modes, clipboard & zoom
+        document.getElementById("btnModeSingle").addEventListener("click", () => { pushUndo(); proj.mode = "single"; proj.selectedElementIds = []; render(); syncInspector(); });
+        document.getElementById("btnModeSheet").addEventListener("click", () => { pushUndo(); proj.mode = "sheet"; proj.selectedElementIds = []; render(); syncInspector(); });
+
+        document.getElementById("btnDup").addEventListener("click", () => {
+          const sel = activeEls().filter((e) => proj.selectedElementIds.includes(e.id));
+          if (!sel.length) return;
+          pushUndo();
+          const added = sel.map((e) => Object.assign({}, e, { id: uid("el_"), xMm: e.xMm + 3, yMm: e.yMm + 3 }));
+          activeEls().push(...added);
+          proj.selectedElementIds = added.map((x) => x.id);
+          render(); syncInspector();
+        });
+
+        document.getElementById("btnCopy").addEventListener("click", () => {
+          proj.clipboard = activeEls().filter((e) => proj.selectedElementIds.includes(e.id)).map((e) => Object.assign({}, e));
+          if (proj.clipboard.length) toast("Copiado.");
+        });
+
+        document.getElementById("btnPaste").addEventListener("click", () => {
+          if (!proj.clipboard.length) return;
+          pushUndo();
+          const pasted = proj.clipboard.map((e) => Object.assign({}, e, { id: uid("el_"), xMm: e.xMm + 4, yMm: e.yMm + 4 }));
+          activeEls().push(...pasted);
+          proj.selectedElementIds = pasted.map((x) => x.id);
+          render(); syncInspector();
+        });
+
+        document.getElementById("btnDel").addEventListener("click", () => {
+          if (!proj.selectedElementIds.length) return;
+          pushUndo();
+          const rem = activeEls().filter((e) => !proj.selectedElementIds.includes(e.id));
+          if (proj.mode === "single") proj.single.elements = rem; else proj.sheet.labels[proj.activeLabelIndex] = rem;
+          proj.selectedElementIds = [];
+          render(); syncInspector();
+        });
+
+        document.getElementById("chkGrid").addEventListener("change", (e) => { proj.showGrid = e.target.checked; render(); saveLocal(); });
+        document.getElementById("chkSnap").addEventListener("change", (e) => { proj.snapToGuides = e.target.checked; saveLocal(); });
+        document.getElementById("btnGuideH").addEventListener("click", () => { proj.guides.push({ id: uid("g_"), axis: "h", posMm: 20 }); renderGuides(); saveLocal(); });
+        document.getElementById("btnGuideV").addEventListener("click", () => { proj.guides.push({ id: uid("g_"), axis: "v", posMm: 20 }); renderGuides(); saveLocal(); });
+        document.getElementById("btnZoomOut").addEventListener("click", () => { proj.zoom = Math.max(0.25, Math.round((proj.zoom - 0.15) * 100) / 100); render(); });
+        document.getElementById("btnZoomIn").addEventListener("click", () => { proj.zoom = Math.min(3, Math.round((proj.zoom + 0.15) * 100) / 100); render(); });
+
+        // Add text, seq, csv, img, shape, qr, bar
+        document.getElementById("btnAddText").addEventListener("click", () => {
+          pushUndo();
+          const el = makeEl({ text: document.getElementById("newTextVal").value || "Texto", fontFamily: document.getElementById("newTextFont").value, fontSizePt: Number(document.getElementById("newTextPt").value) || 10, wMm: 45, hMm: 10 });
+          activeEls().push(el); proj.selectedElementIds = [el.id]; render(); syncInspector();
+        });
+
+        document.getElementById("btnRunSeq").addEventListener("click", () => {
+          if (proj.mode !== "sheet") { toast("Activa 'Hoja Múltiple'."); return; }
+          pushUndo();
+          const pre = document.getElementById("seqPrefix").value || "", suf = document.getElementById("seqSuffix").value || "";
+          const st = Number(document.getElementById("seqStart").value) || 1, pad = Math.max(1, Number(document.getElementById("seqPad").value) || 1);
+          proj.sheet.labels.forEach((els, idx) => {
+            const code = `${pre}${String(st + idx).padStart(pad, "0")}${suf}`;
+            const t = els.find((x) => x.type === "text"); if (t) t.text = code;
+            const b = els.find((x) => x.type === "barcode" || x.type === "qr"); if (b) b.codeValue = code;
+          });
+          render(); toast("Numeración aplicada.");
+        });
+
+        document.getElementById("btnRunCsv").addEventListener("click", () => {
+          const lines = document.getElementById("csvText").value.trim().split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          if (!lines.length) return;
+          pushUndo();
+          proj.mode = "sheet"; proj.sheet.presetCount = "custom"; proj.sheet.labelCount = lines.length;
+          ensureLabelCount();
+          lines.forEach((line, idx) => {
+            const parts = line.split(line.includes(";") ? ";" : ",").map((s) => s.trim());
+            const els = proj.sheet.labels[idx];
+            const txts = els.filter((x) => x.type === "text");
+            if (txts[0] && parts[0] !== undefined) txts[0].text = parts[0];
+            if (txts[1] && parts[1] !== undefined) txts[1].text = parts[1];
+            const code = els.find((x) => x.type === "barcode" || x.type === "qr");
+            if (code && parts[2] !== undefined) code.codeValue = parts[2];
+          });
+          syncInputs(); render(); toast(`${lines.length} etiquetas desde CSV.`);
+        });
+
+        document.getElementById("csvFile").addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0]; if (!f) return;
+          const r = new FileReader(); r.onload = () => { document.getElementById("csvText").value = String(r.result || ""); }; r.readAsText(f);
+        });
+
+        document.getElementById("imgAlpha").addEventListener("input", (e) => { document.getElementById("imgAlphaLbl").textContent = e.target.value + "%"; });
+        document.getElementById("imgFile").addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0]; if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            pushUndo();
+            const el = makeEl({ type: "image", src: String(r.result || ""), opacity: (Number(document.getElementById("imgAlpha").value) || 100) / 100, lockAspect: document.getElementById("imgKeepAspect").checked, wMm: 22, hMm: 22 });
+            activeEls().push(el); proj.selectedElementIds = [el.id]; render(); syncInspector();
+          };
+          r.readAsDataURL(f); e.target.value = "";
+        });
+
+        document.getElementById("shapeStrokeW").addEventListener("input", (e) => { document.getElementById("shapeStrokeWLbl").textContent = e.target.value; });
+        document.querySelectorAll("[data-shape]").forEach((b) => {
+          b.addEventListener("click", () => {
+            pushUndo();
+            const kind = b.dataset.shape;
+            const el = makeEl({
+              type: "shape", shapeKind: kind,
+              fillColor: kind === "line" || kind === "arrow" ? "transparent" : document.getElementById("shapeFill").value,
+              strokeColor: document.getElementById("shapeStroke").value,
+              strokeWidthMm: Number(document.getElementById("shapeStrokeW").value) || 0.4,
+              wMm: kind === "line" || kind === "arrow" ? 30 : 20, hMm: kind === "line" || kind === "arrow" ? 8 : 16
+            });
+            activeEls().push(el); proj.selectedElementIds = [el.id]; render(); syncInspector();
+          });
+        });
+
+        document.getElementById("btnAddQr").addEventListener("click", () => {
+          pushUndo();
+          const sz = Number(document.getElementById("qrMm").value) || 18;
+          const el = makeEl({ type: "qr", codeValue: document.getElementById("qrVal").value || "QR", strokeColor: document.getElementById("qrColor").value, wMm: sz, hMm: sz });
+          activeEls().push(el); proj.selectedElementIds = [el.id]; render(); syncInspector();
+        });
+
+        document.getElementById("btnAddBar").addEventListener("click", () => {
+          pushUndo();
+          const el = makeEl({
+            type: "barcode", codeValue: document.getElementById("barVal").value || "123456",
+            codeType: document.getElementById("barType").value, strokeColor: document.getElementById("barColor").value,
+            showCodeText: document.getElementById("barText").checked,
+            wMm: Number(document.getElementById("barWMm").value) || 36, hMm: Number(document.getElementById("barHMm").value) || 12
+          });
+          activeEls().push(el); proj.selectedElementIds = [el.id]; render(); syncInspector();
+        });
+
+        document.getElementById("tplCatFilter").addEventListener("change", renderTemplates);
+        document.getElementById("btnSaveTpl").addEventListener("click", () => {
+          const name = prompt("Nombre de la plantilla:") || "Plantilla";
+          const d = labelDimsMm();
+          customTpls.push({
+            cat: "Personalizada", name, desc: `${d.w}×${d.h} mm`,
+            mode: proj.mode, sw: d.w, sh: d.h, count: proj.sheet.labelCount, cols: proj.sheet.cols, rows: proj.sheet.rows, lw: proj.sheet.labelWidthMm, lh: proj.sheet.labelHeightMm,
+            els: activeEls().map((e) => Object.assign({}, e))
+          });
+          try { localStorage.setItem(KEY_TPLS, JSON.stringify(customTpls)); } catch (_) {}
+          renderTemplates(); toast("Plantilla guardada.");
+        });
+
+        // Inspector edits
+        ["pX", "pY", "pW", "pH", "pRot", "pOp"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", () => {
+            const el = selectedEl(); if (!el) return;
+            pushUndo();
+            el.xMm = Number(document.getElementById("pX").value) || 0;
+            el.yMm = Number(document.getElementById("pY").value) || 0;
+            el.wMm = Math.max(2, Number(document.getElementById("pW").value) || 10);
+            el.hMm = Math.max(2, Number(document.getElementById("pH").value) || 10);
+            el.rotation = Number(document.getElementById("pRot").value) || 0;
+            el.opacity = Math.max(0.05, Math.min(1, (Number(document.getElementById("pOp").value) || 100) / 100));
+            render();
+          });
+        });
+
+        document.getElementById("pLock").addEventListener("change", (e) => { const el = selectedEl(); if (el) { el.locked = e.target.checked; render(); } });
+
+        ["pText", "pFont", "pSize", "pSpacing", "pValign", "pColor", "pBg"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", () => {
+            const el = selectedEl(); if (!el || el.type !== "text") return;
+            pushUndo();
+            el.text = document.getElementById("pText").value;
+            el.fontFamily = document.getElementById("pFont").value;
+            el.fontSizePt = Number(document.getElementById("pSize").value) || 10;
+            el.letterSpacing = Number(document.getElementById("pSpacing").value) || 0;
+            el.vAlign = document.getElementById("pValign").value;
+            el.color = document.getElementById("pColor").value;
+            el.bgColor = document.getElementById("pBg").value;
+            render();
+          });
+        });
+
+        const toggleStyle = (k) => { const el = selectedEl(); if (!el || el.type !== "text") return; pushUndo(); el[k] = !el[k]; render(); syncInspector(); };
+        document.getElementById("fBold").addEventListener("click", () => toggleStyle("bold"));
+        document.getElementById("fItalic").addEventListener("click", () => toggleStyle("italic"));
+        document.getElementById("fUnder").addEventListener("click", () => toggleStyle("underline"));
+        document.getElementById("fStrike").addEventListener("click", () => toggleStyle("strikethrough"));
+
+        const setAl = (a) => { const el = selectedEl(); if (!el || el.type !== "text") return; pushUndo(); el.textAlign = a; render(); syncInspector(); };
+        document.getElementById("aLeft").addEventListener("click", () => setAl("left"));
+        document.getElementById("aCenter").addEventListener("click", () => setAl("center"));
+        document.getElementById("aRight").addEventListener("click", () => setAl("right"));
+
+        document.getElementById("fFit").addEventListener("click", () => {
+          const el = selectedEl(); if (!el || el.type !== "text") return;
+          pushUndo();
+          const maxLen = Math.max(1, ...String(el.text || "").split(/\r?\n/).map((l) => l.length));
+          el.fontSizePt = Math.max(6, Math.min(28, Math.floor((el.wMm * 2.4) / maxLen)));
+          render(); syncInspector();
+        });
+
+        ["pFill", "pStroke", "pStrokeW"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", () => {
+            const el = selectedEl(); if (!el || el.type !== "shape") return;
+            pushUndo();
+            el.fillColor = document.getElementById("pFill").value;
+            el.strokeColor = document.getElementById("pStroke").value;
+            el.strokeWidthMm = Number(document.getElementById("pStrokeW").value) || 0;
+            render();
+          });
+        });
+
+        document.getElementById("alCenterH").addEventListener("click", () => { const el = selectedEl(); if (!el) return; pushUndo(); el.xMm = Math.round(((labelDimsMm().w - el.wMm) / 2) * 2) / 2; render(); syncInspector(); });
+        document.getElementById("alCenterV").addEventListener("click", () => { const el = selectedEl(); if (!el) return; pushUndo(); el.yMm = Math.round(((labelDimsMm().h - el.hMm) / 2) * 2) / 2; render(); syncInspector(); });
+        document.getElementById("alDist").addEventListener("click", () => {
+          const list = activeEls().filter((e) => proj.selectedElementIds.includes(e.id));
+          if (list.length < 3) return;
+          pushUndo(); list.sort((a, b) => a.xMm - b.xMm);
+          const step = (list[list.length - 1].xMm - list[0].xMm) / (list.length - 1);
+          list.forEach((e, i) => { e.xMm = Math.round((list[0].xMm + i * step) * 2) / 2; });
+          render();
+        });
+
+        document.getElementById("zFront").addEventListener("click", () => { const el = selectedEl(); if (!el) return; pushUndo(); const l = activeEls(); l.splice(l.indexOf(el), 1); l.push(el); render(); });
+        document.getElementById("zBack").addEventListener("click", () => { const el = selectedEl(); if (!el) return; pushUndo(); const l = activeEls(); l.splice(l.indexOf(el), 1); l.unshift(el); render(); });
+        document.getElementById("btnGroup").addEventListener("click", () => {
+          if (proj.selectedElementIds.length < 2) return;
+          pushUndo(); const gid = uid("g_");
+          activeEls().forEach((e) => { if (proj.selectedElementIds.includes(e.id)) e.groupId = gid; });
+          toast("Agrupado.");
+        });
+
+        document.getElementById("selLabelIdx").addEventListener("change", (e) => { proj.activeLabelIndex = Number(e.target.value) || 0; proj.selectedElementIds = []; render(); syncInspector(); });
+        ["lblShape", "lblRadius", "lblBorder"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", () => {
+            pushUndo();
+            const cfg = proj.mode === "single" ? proj.single : proj.sheet;
+            cfg.shape = document.getElementById("lblShape").value;
+            cfg.cornerRadiusMm = Number(document.getElementById("lblRadius").value) || 0;
+            cfg.borderColor = document.getElementById("lblBorder").value;
+            render();
+          });
+        });
+
+        document.getElementById("btnReplicate").addEventListener("click", () => {
+          if (proj.mode !== "sheet") return;
+          pushUndo();
+          const src = proj.sheet.labels[proj.activeLabelIndex] || [];
+          proj.sheet.labels = proj.sheet.labels.map(() => src.map((e) => Object.assign({}, e, { id: uid("el_") })));
+          render(); toast("Replicado en toda la hoja.");
+        });
+
+        document.getElementById("btnCopyLabel").addEventListener("click", () => {
+          if (proj.mode !== "sheet") return;
+          pushUndo();
+          const src = proj.sheet.labels[proj.activeLabelIndex] || [];
+          proj.selectedLabelIndices.forEach((i) => { if (i !== proj.activeLabelIndex) proj.sheet.labels[i] = src.map((e) => Object.assign({}, e, { id: uid("el_") })); });
+          render(); toast("Estilo copiado.");
+        });
+
+        document.getElementById("btnDupLabel").addEventListener("click", () => {
+          if (proj.mode !== "sheet") return;
+          pushUndo();
+          proj.sheet.labelCount = Number(proj.sheet.labelCount) + 1; proj.sheet.presetCount = "custom";
+          ensureLabelCount();
+          const src = proj.sheet.labels[proj.activeLabelIndex] || [];
+          proj.sheet.labels[proj.sheet.labels.length - 1] = src.map((e) => Object.assign({}, e, { id: uid("el_") }));
+          syncInputs(); render(); toast("Etiqueta duplicada.");
+        });
+
+        ["sW", "sH", "sOrient"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", () => {
+            pushUndo();
+            proj.single.widthMm = Math.max(15, Number(document.getElementById("sW").value) || 100);
+            proj.single.heightMm = Math.max(15, Number(document.getElementById("sH").value) || 60);
+            proj.single.orientation = document.getElementById("sOrient").value;
+            render();
+          });
+        });
+
+        document.getElementById("paperFmt").addEventListener("change", (e) => {
+          pushUndo();
+          proj.sheet.paperPreset = e.target.value;
+          if (PAPERS[e.target.value]) { proj.sheet.paperWidthMm = PAPERS[e.target.value].w; proj.sheet.paperHeightMm = PAPERS[e.target.value].h; }
+          syncInputs(); render();
+        });
+
+        document.getElementById("countPreset").addEventListener("change", (e) => {
+          pushUndo();
+          proj.sheet.presetCount = e.target.value;
+          if (e.target.value !== "custom") {
+            const cnt = Number(e.target.value) || 10;
+            proj.sheet.labelCount = cnt;
+            const cols = cnt <= 2 ? 1 : cnt <= 6 ? 2 : cnt <= 12 ? 3 : 4;
+            proj.sheet.cols = cols; proj.sheet.rows = Math.max(1, Math.ceil(cnt / cols));
+          }
+          syncInputs(); render();
+        });
+
+        ["pWmm", "pHmm", "gCols", "gRows", "lWMm", "lHMm", "gapX", "gapY", "mTop", "mBot", "mLeft", "mRight", "gAlign"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", () => {
+            pushUndo();
+            const s = proj.sheet;
+            s.paperWidthMm = Math.max(40, Number(document.getElementById("pWmm").value) || 210);
+            s.paperHeightMm = Math.max(40, Number(document.getElementById("pHmm").value) || 297);
+            s.cols = Math.max(1, Number(document.getElementById("gCols").value) || 1);
+            s.rows = Math.max(1, Number(document.getElementById("gRows").value) || 1);
+            s.labelCount = s.presetCount !== "custom" ? (Number(s.presetCount) || s.cols * s.rows) : (s.cols * s.rows);
+            s.labelWidthMm = Math.max(8, Number(document.getElementById("lWMm").value) || 80);
+            s.labelHeightMm = Math.max(8, Number(document.getElementById("lHMm").value) || 40);
+            s.gapXMm = Math.max(0, Number(document.getElementById("gapX").value) || 0);
+            s.gapYMm = Math.max(0, Number(document.getElementById("gapY").value) || 0);
+            s.marginTopMm = Math.max(0, Number(document.getElementById("mTop").value) || 0);
+            s.marginBottomMm = Math.max(0, Number(document.getElementById("mBot").value) || 0);
+            s.marginLeftMm = Math.max(0, Number(document.getElementById("mLeft").value) || 0);
+            s.marginRightMm = Math.max(0, Number(document.getElementById("mRight").value) || 0);
+            s.gridAlign = document.getElementById("gAlign").value;
+            render();
+          });
+        });
+
+        ["calX", "calY"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", () => {
+            pushUndo();
+            proj.calibration.offsetXMm = Number(document.getElementById("calX").value) || 0;
+            proj.calibration.offsetYMm = Number(document.getElementById("calY").value) || 0;
+            render();
+          });
+        });
+
+        window.addEventListener("resize", render);
+      }
+
+      function initSvgGrids() {
+        const lg = document.getElementById("svgLogosGrid");
+        const ig = document.getElementById("svgIconsGrid");
+        SVGS.forEach((item) => {
+          const add = (stroke) => {
+            pushUndo();
+            const el = makeEl({ type: "image", svgMarkup: item.svg, strokeColor: stroke || "#0f294a", wMm: 14, hMm: 14 });
+            activeEls().push(el); proj.selectedElementIds = [el.id]; render(); syncInspector();
+          };
+          const b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn"; b1.style.aspectRatio = "1/1"; b1.title = item.name;
+          b1.innerHTML = `<span style="width:16px;height:16px;display:grid;place-items:center;">${item.svg}</span>`;
+          b1.addEventListener("click", () => add("#0f294a")); lg.appendChild(b1);
+
+          const b2 = document.createElement("button"); b2.type = "button"; b2.className = "btn"; b2.style.aspectRatio = "1/1"; b2.title = item.name;
+          b2.innerHTML = `<span style="width:16px;height:16px;display:grid;place-items:center;">${item.svg}</span>`;
+          b2.addEventListener("click", () => add(document.getElementById("shapeStroke").value)); ig.appendChild(b2);
+        });
+      }
+
+      loadLocal();
+      initSvgGrids();
+      renderTemplates();
+      syncInputs();
+      initPointer();
+      bindEvents();
+      syncUndoButtons();
+      render();
+      syncInspector();
+    })();
+  </script>
+</body>
+</html>

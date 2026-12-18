@@ -1,0 +1,4814 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WEB GUI DESIGNER – Diseñador Visual de Interfaces</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & IDE THEME VARIABLES (LIGHT & DARK MODE)
+       ========================================================================= */
+    :root {
+      --topbar-bg: #162a45;
+      --topbar-bg-2: #1f3b61;
+      --topbar-text: #f8fafc;
+      --topbar-muted: #cbd5e1;
+      --topbar-border: #0e1b2e;
+      --topbar-hover: rgba(255, 255, 255, 0.11);
+      --topbar-active: rgba(56, 189, 248, 0.24);
+
+      --app-bg: #e4e7ec;
+      --panel-bg: #f4f6f9;
+      --panel-header-bg: #e8ecf2;
+      --surface-bg: #ffffff;
+      --surface-subtle: #f8fafc;
+      --input-bg: #ffffff;
+      --border-color: #cbd2dc;
+      --border-strong: #9aa5b4;
+      --text-primary: #182230;
+      --text-secondary: #4a5568;
+      --text-muted: #718096;
+
+      --accent: #1d6fd8;
+      --accent-hover: #1558b0;
+      --accent-soft: rgba(29, 111, 216, 0.13);
+      --danger: #c92a2a;
+      --danger-soft: rgba(201, 42, 42, 0.12);
+      --success: #1971c2;
+
+      --canvas-backdrop: #d3d8e0;
+      --grid-minor: rgba(24, 34, 48, 0.065);
+      --grid-major: rgba(24, 34, 48, 0.14);
+      --guide-color: #ef4444;
+      --selection-color: #1d6fd8;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.12);
+      --shadow-lg: 0 18px 45px rgba(15, 23, 42, 0.24);
+
+      --font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+      --topbar-h: 44px;
+      --footer-h: 26px;
+    }
+
+    html[data-theme="dark"] {
+      --topbar-bg: #0c1626;
+      --topbar-bg-2: #13233b;
+      --topbar-text: #f1f5f9;
+      --topbar-muted: #94a3b8;
+      --topbar-border: #060b14;
+      --topbar-hover: rgba(255, 255, 255, 0.08);
+      --topbar-active: rgba(56, 189, 248, 0.22);
+
+      --app-bg: #181c24;
+      --panel-bg: #202631;
+      --panel-header-bg: #272f3d;
+      --surface-bg: #2b3342;
+      --surface-subtle: #232a37;
+      --input-bg: #171c26;
+      --border-color: #364154;
+      --border-strong: #4d5b73;
+      --text-primary: #e6edf7;
+      --text-secondary: #b0bccf;
+      --text-muted: #7c8a9f;
+
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.2);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+
+      --canvas-backdrop: #13171f;
+      --grid-minor: rgba(226, 232, 240, 0.045);
+      --grid-major: rgba(226, 232, 240, 0.11);
+      --guide-color: #f87171;
+      --selection-color: #60a5fa;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    /* =========================================================================
+       2. GLOBAL RESET & BASE LAYOUT
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      background-color: var(--app-bg);
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.13s ease, border-color 0.13s ease, opacity 0.13s ease;
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    input[type="date"],
+    select,
+    textarea {
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 4px 7px;
+      outline: none;
+      user-select: text;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 134, 156, 0.35);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(120, 134, 156, 0.58);
+    }
+
+    .svg-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .svg-icon-sm {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* =========================================================================
+       3. TOP TOOLBAR (DARK BLUE IDE BAR)
+       ========================================================================= */
+    #top-toolbar {
+      height: var(--topbar-h);
+      background: linear-gradient(180deg, var(--topbar-bg-2) 0%, var(--topbar-bg) 100%);
+      color: var(--topbar-text);
+      border-bottom: 1px solid var(--topbar-border);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 0 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      z-index: 40;
+    }
+    #top-toolbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 8px 3px 4px;
+      margin-right: 4px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: #7dd3fc;
+      font-weight: 600;
+      display: none;
+    }
+    @media (min-width: 1360px) {
+      .brand-sub { display: inline; }
+    }
+
+    .tb-sep {
+      width: 1px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.16);
+      margin: 0 3px;
+      flex-shrink: 0;
+    }
+
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 7px;
+      color: var(--topbar-text);
+      font-size: 11.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tb-btn:hover:not(:disabled) {
+      background: var(--topbar-hover);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .tb-btn.primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .tb-btn.primary:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    .tb-btn.preview-btn {
+      background: #0f766e;
+      border-color: #14b8a6;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .tb-btn.preview-btn:hover:not(:disabled) {
+      background: #115e59;
+    }
+
+    .tb-label-hide-sm {
+      display: none;
+    }
+    @media (min-width: 1120px) {
+      .tb-label-hide-sm { display: inline; }
+    }
+
+    /* =========================================================================
+       4. MAIN WORKSPACE & RESIZABLE SPLITTERS
+       ========================================================================= */
+    #ide-workspace {
+      height: calc(100vh - var(--topbar-h) - var(--footer-h));
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .side-panel {
+      width: 278px;
+      min-width: 210px;
+      max-width: 440px;
+      height: 100%;
+      background: var(--panel-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    #left-panel {
+      border-right: 1px solid var(--border-color);
+    }
+
+    #right-panel {
+      width: 318px;
+      min-width: 245px;
+      max-width: 480px;
+      border-left: 1px solid var(--border-color);
+    }
+
+    .resizer-v {
+      width: 5px;
+      height: 100%;
+      cursor: col-resize;
+      background: transparent;
+      position: relative;
+      z-index: 25;
+      flex-shrink: 0;
+      transition: background-color 0.15s;
+    }
+
+    .resizer-v:hover, .resizer-v.dragging {
+      background: var(--accent);
+    }
+
+    .panel-tabs {
+      display: flex;
+      background: var(--panel-header-bg);
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .panel-tab-btn {
+      flex: 1;
+      padding: 8px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      border-radius: 0;
+      border-bottom: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .panel-tab-btn:hover {
+      background: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    .panel-tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--panel-bg);
+    }
+
+    /* =========================================================================
+       5. LEFT PANEL: COMPONENT LIBRARY & HIERARCHY / LAYERS
+       ========================================================================= */
+    .search-box-wrap {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--surface-subtle);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    #components-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .cat-group {
+      margin-bottom: 6px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--surface-bg);
+      overflow: hidden;
+    }
+
+    .cat-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      background: var(--panel-header-bg);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      border-radius: 0;
+    }
+
+    .cat-header:hover {
+      filter: brightness(0.97);
+    }
+
+    .cat-count {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .cat-body {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .cat-body.collapsed {
+      display: none;
+    }
+
+    .comp-tile {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 7px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 11px;
+      line-height: 1.2;
+      text-align: left;
+      cursor: grab;
+      transition: transform 0.08s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .comp-tile:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .comp-tile:active {
+      cursor: grabbing;
+    }
+
+    .comp-tile-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    /* Hierarchy & Layers View */
+    #hierarchy-view {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #hierarchy-view.active {
+      display: flex;
+    }
+
+    .layer-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--surface-subtle);
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      padding: 4px 6px;
+      border: 1px solid var(--border-color);
+      background: var(--surface-bg);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .icon-btn.active-toggle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    #layers-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .layer-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: var(--surface-bg);
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .layer-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .layer-item.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .layer-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .layer-type-tag {
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+
+    .layer-mini-btn {
+      padding: 2px 4px;
+      border-radius: 3px;
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+
+    .layer-mini-btn:hover {
+      background: rgba(128, 128, 128, 0.18);
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       6. CENTRAL PANEL: WINDOW TABS, CANVAS BAR & DESIGN CANVAS
+       ========================================================================= */
+    #center-panel {
+      flex: 1;
+      min-width: 280px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--canvas-backdrop);
+      overflow: hidden;
+    }
+
+    #window-tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 8px 0;
+      background: var(--panel-header-bg);
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .win-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      border-bottom: none;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .win-tab.active {
+      background: var(--canvas-backdrop);
+      color: var(--text-primary);
+      font-weight: 700;
+      position: relative;
+      top: 1px;
+    }
+
+    .win-tab-close {
+      font-size: 12px;
+      line-height: 1;
+      padding: 0 3px;
+      border-radius: 3px;
+      opacity: 0.65;
+    }
+    .win-tab-close:hover {
+      opacity: 1;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    #canvas-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .ct-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-color);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .dim-input {
+      width: 56px;
+      padding: 2px 5px !important;
+      font-size: 11px !important;
+      text-align: center;
+    }
+
+    .ct-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    #canvas-viewport {
+      flex: 1;
+      overflow: auto;
+      padding: 28px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      position: relative;
+    }
+
+    #canvas-scale-wrapper {
+      transform-origin: top center;
+      transition: transform 0.12s ease;
+    }
+
+    #design-canvas {
+      position: relative;
+      background: #ffffff;
+      color: #111827;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #design-canvas.show-grid {
+      background-image:
+        linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px);
+      background-size: 10px 10px, 10px 10px, 50px 50px, 50px 50px;
+    }
+
+    #design-canvas.drag-over {
+      outline: 2px dashed var(--accent);
+      outline-offset: -3px;
+    }
+
+    /* Smart alignment guides */
+    .snap-guide-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--guide-color);
+      pointer-events: none;
+      z-index: 9998;
+      display: none;
+    }
+
+    .snap-guide-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--guide-color);
+      pointer-events: none;
+      z-index: 9998;
+      display: none;
+    }
+
+    /* Rubber-band selection box */
+    #marquee-box {
+      position: absolute;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      pointer-events: none;
+      z-index: 9997;
+      display: none;
+    }
+
+    /* Canvas Elements */
+    .gui-node {
+      position: absolute;
+      box-sizing: border-box;
+      cursor: move;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gui-node.locked {
+      cursor: not-allowed;
+    }
+
+    .gui-node.selected {
+      outline: 2px solid var(--selection-color);
+      outline-offset: 1px;
+    }
+
+    .gui-node.multi-selected {
+      outline: 1.5px dashed var(--selection-color);
+      outline-offset: 1px;
+    }
+
+    .lock-badge {
+      position: absolute;
+      top: -16px;
+      left: 0;
+      font-size: 9.5px;
+      background: #374151;
+      color: #fff;
+      padding: 1px 4px;
+      border-radius: 3px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* 8 Resize Handles */
+    .resize-handle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #ffffff;
+      border: 1.5px solid var(--selection-color);
+      border-radius: 2px;
+      z-index: 20;
+    }
+    .rh-nw { top: -5px; left: -5px; cursor: nwse-resize; }
+    .rh-n  { top: -5px; left: calc(50% - 4px); cursor: ns-resize; }
+    .rh-ne { top: -5px; right: -5px; cursor: nesw-resize; }
+    .rh-e  { top: calc(50% - 4px); right: -5px; cursor: ew-resize; }
+    .rh-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+    .rh-s  { bottom: -5px; left: calc(50% - 4px); cursor: ns-resize; }
+    .rh-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+    .rh-w  { top: calc(50% - 4px); left: -5px; cursor: ew-resize; }
+
+    /* =========================================================================
+       7. RIGHT PANEL: PROPERTIES & EVENTS INSPECTOR
+       ========================================================================= */
+    #inspector-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .insp-section {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--surface-bg);
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .insp-section-hdr {
+      padding: 6px 9px;
+      background: var(--panel-header-bg);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .insp-section-body {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prop-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .prop-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .prop-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .prop-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .mini-lbl {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .color-row input[type="color"] {
+      width: 26px;
+      height: 24px;
+      padding: 1px;
+      border: 1px solid var(--border-color);
+      border-radius: 3px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .style-toggle-bar {
+      display: flex;
+      gap: 3px;
+    }
+
+    .style-toggle-btn {
+      flex: 1;
+      padding: 4px 0;
+      border: 1px solid var(--border-color);
+      background: var(--surface-subtle);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .style-toggle-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Events Editor */
+    .event-card {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .event-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .btn-small-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .btn-small-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-small-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(201, 42, 42, 0.25);
+      padding: 3px 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       8. FOOTER BAR ("By E.Serra 2026")
+       ========================================================================= */
+    #status-footer {
+      height: var(--footer-h);
+      background: var(--panel-header-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      z-index: 40;
+    }
+
+    #status-message {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #author-credit {
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      margin-left: 12px;
+    }
+
+    /* =========================================================================
+       9. PREVIEW MODE OVERLAY & TOAST NOTIFICATIONS
+       ========================================================================= */
+    #preview-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--app-bg);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+    }
+
+    #preview-overlay.active {
+      display: flex;
+    }
+
+    #preview-bar {
+      height: 46px;
+      background: linear-gradient(90deg, #0f172a, #1e3a5f);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      border-bottom: 1px solid #090d16;
+      gap: 10px;
+    }
+
+    #preview-stage-wrap {
+      flex: 1;
+      overflow: auto;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    #preview-stage {
+      position: relative;
+      background: #ffffff;
+      color: #111827;
+      box-shadow: var(--shadow-lg);
+      border-radius: 6px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .runtime-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 950;
+    }
+
+    .runtime-modal-backdrop.open {
+      display: flex;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 34px;
+      right: 14px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: #1e293b;
+      color: #f8fafc;
+      border-left: 4px solid #38bdf8;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      font-size: 12px;
+      max-width: 340px;
+      pointer-events: auto;
+      animation: toastIn 0.18s ease-out;
+    }
+
+    .toast-msg.error {
+      border-left-color: #f87171;
+    }
+
+    @keyframes toastIn {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* =========================================================================
+       10. MODALS (TEMPLATES, CODE EXPORT/VIEWER, HELP, CUSTOM DIALOG)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 15, 25, 0.62);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 860px;
+      max-height: 88vh;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-dialog.small {
+      max-width: 440px;
+    }
+
+    .modal-header {
+      padding: 10px 14px;
+      background: var(--panel-header-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 9px 14px;
+      background: var(--panel-header-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .template-card {
+      border: 1px solid var(--border-color);
+      background: var(--surface-bg);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.14s, transform 0.14s;
+    }
+
+    .template-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .template-title {
+      font-weight: 700;
+      font-size: 12.5px;
+      margin-bottom: 3px;
+    }
+
+    .template-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .code-textarea {
+      width: 100%;
+      height: 360px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      padding: 10px;
+      background: var(--input-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      resize: vertical;
+      user-select: text;
+    }
+
+    .help-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .help-table th, .help-table td {
+      border: 1px solid var(--border-color);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .help-table th {
+      background: var(--panel-header-bg);
+    }
+    kbd {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    /* Responsive fallback for narrow screens */
+    @media (max-width: 900px) {
+      #ide-workspace {
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      .side-panel, #right-panel {
+        width: 100% !important;
+        max-width: none !important;
+        height: 270px;
+        border: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+      #center-panel {
+        min-height: 380px;
+        height: 440px;
+      }
+      .resizer-v {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       TOP TOOLBAR
+       ======================================================================= -->
+  <header id="top-toolbar" role="toolbar" aria-label="Barra de herramientas principal">
+    <div class="brand-badge" title="WEB GUI DESIGNER – Editor Visual WYSIWYG">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+        <path d="M9 3v18M9 9h12"/>
+      </svg>
+      <span class="brand-title">WEB GUI DESIGNER</span>
+      <span class="brand-sub">GUI BUILDER</span>
+    </div>
+
+    <button id="btn-new" class="tb-btn" title="Nuevo proyecto">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      <span class="tb-label-hide-sm">Nuevo</span>
+    </button>
+
+    <button id="btn-open" class="tb-btn" title="Abrir proyecto JSON">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span class="tb-label-hide-sm">Abrir</span>
+    </button>
+    <input type="file" id="file-open-json" accept=".json,application/json" style="display:none" />
+
+    <button id="btn-save" class="tb-btn" title="Guardar proyecto (JSON y LocalStorage)">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span class="tb-label-hide-sm">Guardar</span>
+    </button>
+
+    <button id="btn-save-as" class="tb-btn" title="Guardar como / Duplicar proyecto">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+      <span class="tb-label-hide-sm">Guardar como</span>
+    </button>
+
+    <button id="btn-templates" class="tb-btn" title="Plantillas predefinidas (10)">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span class="tb-label-hide-sm">Plantillas</span>
+    </button>
+
+    <div class="tb-sep"></div>
+
+    <button id="btn-undo" class="tb-btn" title="Deshacer (Ctrl+Z)" disabled>
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+      <span class="tb-label-hide-sm">Deshacer</span>
+    </button>
+
+    <button id="btn-redo" class="tb-btn" title="Rehacer (Ctrl+Y)" disabled>
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+      <span class="tb-label-hide-sm">Rehacer</span>
+    </button>
+
+    <div class="tb-sep"></div>
+
+    <button id="btn-copy" class="tb-btn" title="Copiar (Ctrl+C)">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span class="tb-label-hide-sm">Copiar</span>
+    </button>
+
+    <button id="btn-paste" class="tb-btn" title="Pegar (Ctrl+V)">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+      <span class="tb-label-hide-sm">Pegar</span>
+    </button>
+
+    <button id="btn-delete" class="tb-btn" title="Eliminar selección (Supr)">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <span class="tb-label-hide-sm">Eliminar</span>
+    </button>
+
+    <div class="tb-sep"></div>
+
+    <button id="btn-preview" class="tb-btn preview-btn" title="Vista previa interactiva">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <span>Vista previa</span>
+    </button>
+
+    <button id="btn-export-html" class="tb-btn" title="Exportar HTML">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      <span class="tb-label-hide-sm">Exportar HTML</span>
+    </button>
+
+    <button id="btn-export-css" class="tb-btn" title="Exportar CSS">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2h16l-1.8 18L12 22l-6.2-2L4 2z"/></svg>
+      <span class="tb-label-hide-sm">Exportar CSS</span>
+    </button>
+
+    <button id="btn-export-app" class="tb-btn primary" title="Exportar proyecto completo (HTML + CSS + JS autónomo)">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Exportar proyecto</span>
+    </button>
+
+    <button id="btn-code-viewer" class="tb-btn" title="Ver/editar código HTML/CSS/JS generado">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      <span class="tb-label-hide-sm">Código</span>
+    </button>
+
+    <div class="tb-sep"></div>
+
+    <button id="btn-theme" class="tb-btn" title="Cambiar tema claro / oscuro">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <span class="tb-label-hide-sm" id="theme-label">Oscuro</span>
+    </button>
+
+    <button id="btn-help" class="tb-btn" title="Ayuda y atajos de teclado">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span class="tb-label-hide-sm">Ayuda</span>
+    </button>
+  </header>
+
+  <!-- =======================================================================
+       MAIN IDE WORKSPACE
+       ======================================================================= -->
+  <main id="ide-workspace">
+    <!-- LEFT PANEL -->
+    <aside id="left-panel" class="side-panel" aria-label="Componentes y jerarquía">
+      <div class="panel-tabs">
+        <button id="tab-components" class="panel-tab-btn active">
+          <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Componentes
+        </button>
+        <button id="tab-hierarchy" class="panel-tab-btn">
+          <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          Capas / Árbol
+        </button>
+      </div>
+
+      <div id="components-view" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+        <div class="search-box-wrap">
+          <input type="text" id="comp-search" class="search-input" placeholder="Buscar componente..." />
+        </div>
+        <div id="components-scroll"></div>
+      </div>
+
+      <div id="hierarchy-view">
+        <div class="layer-toolbar">
+          <button id="layer-up" class="icon-btn" title="Subir capa (Adelante)">▲ Subir</button>
+          <button id="layer-down" class="icon-btn" title="Bajar capa (Atrás)">▼ Bajar</button>
+          <button id="layer-lock" class="icon-btn" title="Bloquear / Desbloquear">🔒</button>
+          <button id="layer-vis" class="icon-btn" title="Mostrar / Ocultar">👁</button>
+        </div>
+        <div id="layers-list"></div>
+      </div>
+    </aside>
+
+    <div id="resizer-left" class="resizer-v" title="Redimensionar panel izquierdo"></div>
+
+    <!-- CENTRAL PANEL -->
+    <section id="center-panel" aria-label="Lienzo de diseño">
+      <div id="window-tabs-bar"></div>
+
+      <div id="canvas-toolbar">
+        <span class="ct-label">Ventana:</span>
+        <input type="number" id="win-w-input" class="dim-input" title="Ancho de ventana (px)" min="240" max="2400" />
+        <span class="ct-label">×</span>
+        <input type="number" id="win-h-input" class="dim-input" title="Alto de ventana (px)" min="200" max="2000" />
+
+        <button id="vp-desktop" class="icon-btn" title="Vista Escritorio (1024×640)">🖥</button>
+        <button id="vp-tablet" class="icon-btn" title="Vista Tableta (768×900)">📱</button>
+        <button id="vp-mobile" class="icon-btn" title="Vista Móvil (390×760)">📲</button>
+
+        <div class="ct-sep"></div>
+
+        <button id="toggle-grid" class="icon-btn active-toggle" title="Mostrar/ocultar cuadrícula">Cuadrícula</button>
+        <button id="toggle-snap" class="icon-btn active-toggle" title="Ajustar a cuadrícula (10px)">Ajustar</button>
+
+        <span class="ct-label">Zoom:</span>
+        <button id="zoom-out" class="icon-btn" title="Alejar">-</button>
+        <span id="zoom-label" class="ct-label" style="min-width:38px;text-align:center;font-weight:600;">100%</span>
+        <button id="zoom-in" class="icon-btn" title="Acercar">+</button>
+        <button id="zoom-reset" class="icon-btn" title="Restablecer zoom">1:1</button>
+
+        <div class="ct-sep"></div>
+
+        <button id="align-left" class="icon-btn" title="Alinear a la izquierda">⫷</button>
+        <button id="align-center" class="icon-btn" title="Centrar horizontalmente">⫿</button>
+        <button id="align-right" class="icon-btn" title="Alinear a la derecha">⫸</button>
+        <button id="align-top" class="icon-btn" title="Alinear arriba">⊤</button>
+        <button id="align-middle" class="icon-btn" title="Centrar verticalmente">∓</button>
+        <button id="align-bottom" class="icon-btn" title="Alinear abajo">⊥</button>
+        <button id="dist-h" class="icon-btn" title="Distribuir horizontalmente">⇔</button>
+        <button id="dist-v" class="icon-btn" title="Distribuir verticalmente">⇕</button>
+
+        <div class="ct-sep"></div>
+
+        <button id="btn-dup" class="icon-btn" title="Duplicar selección (Ctrl+D)">Duplicar</button>
+        <button id="btn-copy-style" class="icon-btn" title="Copiar estilo">Copiar estilo</button>
+        <button id="btn-paste-style" class="icon-btn" title="Pegar estilo">Pegar estilo</button>
+      </div>
+
+      <div id="canvas-viewport">
+        <div id="canvas-scale-wrapper">
+          <div id="design-canvas" class="show-grid" tabindex="0">
+            <div id="snap-guide-v" class="snap-guide-v"></div>
+            <div id="snap-guide-h" class="snap-guide-h"></div>
+            <div id="marquee-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="resizer-right" class="resizer-v" title="Redimensionar panel derecho"></div>
+
+    <!-- RIGHT PANEL -->
+    <aside id="right-panel" class="side-panel" aria-label="Inspector de propiedades y eventos">
+      <div class="panel-tabs">
+        <button id="tab-props" class="panel-tab-btn active">Propiedades</button>
+        <button id="tab-events" class="panel-tab-btn">Eventos</button>
+      </div>
+      <div id="inspector-scroll"></div>
+    </aside>
+  </main>
+
+  <!-- =======================================================================
+       STATUS FOOTER ("By E.Serra 2026")
+       ======================================================================= -->
+  <footer id="status-footer">
+    <div id="status-message">Listo · Proyecto local activo</div>
+    <div id="author-credit">By E.Serra 2026</div>
+  </footer>
+
+  <!-- =======================================================================
+       INTERACTIVE PREVIEW OVERLAY
+       ======================================================================= -->
+  <div id="preview-overlay" role="dialog" aria-modal="true" aria-label="Vista previa interactiva">
+    <div id="preview-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-weight:700;font-size:13px;">MODO PREVISUALIZACIÓN INTERACTIVA</span>
+        <span id="preview-win-label" style="font-size:11.5px;color:#93c5fd;"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div id="preview-window-switcher" style="display:flex;gap:4px;"></div>
+        <button id="btn-exit-preview" class="tb-btn primary" style="padding:4px 12px;">
+          Volver a edición
+        </button>
+      </div>
+    </div>
+    <div id="preview-stage-wrap">
+      <div id="preview-stage"></div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODALS: TEMPLATES, CODE VIEWER/EXPORTER, HELP, INPUT/CONFIRM DIALOG
+       ======================================================================= -->
+  <div id="modal-templates" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span>Plantillas Predefinidas (10 proyectos)</span>
+        <button class="icon-btn" data-close-modal="modal-templates">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="templates-grid" class="templates-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="icon-btn" data-close-modal="modal-templates">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-code" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span id="code-modal-title">Código Generado</span>
+        <div style="display:flex;gap:6px;">
+          <button id="btn-code-tab-html" class="icon-btn">HTML</button>
+          <button id="btn-code-tab-css" class="icon-btn">CSS</button>
+          <button id="btn-code-tab-app" class="icon-btn">Proyecto Completo (HTML+CSS+JS)</button>
+          <button class="icon-btn" data-close-modal="modal-code">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <textarea id="code-output-area" class="code-textarea" spellcheck="false"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-copy-code" class="icon-btn">Copiar código</button>
+        <button id="btn-download-code" class="btn-small-primary">Descargar fichero</button>
+        <button class="icon-btn" data-close-modal="modal-code">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-help" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span>Ayuda, Atajos de Teclado y Guía de Uso</span>
+        <button class="icon-btn" data-close-modal="modal-help">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0;color:var(--text-secondary);">
+          <strong>WEB GUI DESIGNER</strong> funciona 100% sin conexión. Arrastra componentes desde el panel izquierdo al lienzo central, ajústalos con los 8 tiradores o el panel de propiedades y configura eventos interactivos en la pestaña <em>Eventos</em>.
+        </p>
+        <table class="help-table">
+          <thead>
+            <tr><th>Atajo</th><th>Acción</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>Z</kbd></td><td>Deshacer último cambio</td></tr>
+            <tr><td><kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>Y</kbd></td><td>Rehacer cambio</td></tr>
+            <tr><td><kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>C</kbd></td><td>Copiar componentes seleccionados</td></tr>
+            <tr><td><kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>V</kbd></td><td>Pegar componentes</td></tr>
+            <tr><td><kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>D</kbd></td><td>Duplicar componentes seleccionados</td></tr>
+            <tr><td><kbd>Supr</kbd> / <kbd>Retroceso</kbd></td><td>Eliminar componentes seleccionados</td></tr>
+            <tr><td><kbd>Flechas</kbd> / <kbd>Shift + Flechas</kbd></td><td>Mover selección 1px / 10px</td></tr>
+            <tr><td><kbd>Arrastrar sobre el lienzo</kbd></td><td>Selección múltiple por recuadro</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-small-primary" data-close-modal="modal-help">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-prompt" class="modal-backdrop">
+    <div class="modal-dialog small">
+      <div class="modal-header">
+        <span id="prompt-title">Nombre del proyecto</span>
+        <button class="icon-btn" data-close-modal="modal-prompt">✕</button>
+      </div>
+      <div class="modal-body">
+        <label id="prompt-label" class="mini-lbl" style="font-size:11.5px;margin-bottom:6px;"></label>
+        <input type="text" id="prompt-input" style="width:100%;" />
+      </div>
+      <div class="modal-footer">
+        <button class="icon-btn" data-close-modal="modal-prompt">Cancelar</button>
+        <button id="prompt-confirm-btn" class="btn-small-primary">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <!-- =======================================================================
+       APPLICATION JAVASCRIPT (VANILLA JS)
+       ======================================================================= -->
+  <script>
+  (function () {
+    "use strict";
+
+    /* =====================================================================
+       A. COMPONENT CATALOG (39 COMPONENTS ACROSS 5 CATEGORIES)
+       ===================================================================== */
+    const COMPONENT_CATEGORIES = [
+      {
+        id: "basic",
+        title: "Controles básicos",
+        items: [
+          { type: "button", label: "Botón", w: 120, h: 36 },
+          { type: "label", label: "Etiqueta (Label)", w: 150, h: 28 },
+          { type: "input", label: "Campo de texto", w: 190, h: 34 },
+          { type: "textarea", label: "Área de texto", w: 220, h: 86 },
+          { type: "password", label: "Contraseña", w: 190, h: 34 },
+          { type: "checkbox", label: "Casilla de verificación", w: 175, h: 28 },
+          { type: "radio", label: "Botones de opción", w: 175, h: 28 },
+          { type: "select", label: "Selector desplegable", w: 185, h: 34 },
+          { type: "listbox", label: "Lista de elementos", w: 180, h: 96 },
+          { type: "number", label: "Control numérico", w: 130, h: 34 },
+          { type: "slider", label: "Deslizador", w: 190, h: 32 },
+          { type: "date", label: "Selector de fecha", w: 175, h: 34 }
+        ]
+      },
+      {
+        id: "menu",
+        title: "Controles de menú",
+        items: [
+          { type: "menubar", label: "Barra de menús", w: 640, h: 32 },
+          { type: "dropdown_menu", label: "Menú desplegable", w: 165, h: 36 },
+          { type: "context_menu", label: "Menú contextual", w: 175, h: 112 },
+          { type: "toolbar", label: "Barra de herramientas", w: 460, h: 40 },
+          { type: "icon_button", label: "Botones con iconos", w: 130, h: 36 },
+          { type: "nav_button", label: "Botones de navegación", w: 160, h: 36 }
+        ]
+      },
+      {
+        id: "container",
+        title: "Controles de contenedor",
+        items: [
+          { type: "panel", label: "Panel", w: 260, h: 170 },
+          { type: "groupbox", label: "Grupo de controles", w: 260, h: 150 },
+          { type: "tabs", label: "Pestañas", w: 320, h: 175 },
+          { type: "accordion", label: "Acordeón", w: 280, h: 155 },
+          { type: "modal_box", label: "Ventana modal", w: 320, h: 180 },
+          { type: "dialog_box", label: "Cuadro de diálogo", w: 300, h: 155 },
+          { type: "sidebar", label: "Barra lateral", w: 190, h: 360 },
+          { type: "statusbar", label: "Barra de estado", w: 640, h: 28 }
+        ]
+      },
+      {
+        id: "media",
+        title: "Elementos multimedia",
+        items: [
+          { type: "image", label: "Imagen", w: 180, h: 130 },
+          { type: "video", label: "Vídeo", w: 240, h: 145 },
+          { type: "audio", label: "Reproductor de audio", w: 250, h: 48 },
+          { type: "icon_el", label: "Icono", w: 54, h: 54 },
+          { type: "chart_generic", label: "Gráfico", w: 240, h: 140 },
+          { type: "canvas_draw", label: "Lienzo de dibujo", w: 240, h: 150 }
+        ]
+      },
+      {
+        id: "data",
+        title: "Elementos de datos",
+        items: [
+          { type: "table", label: "Tabla", w: 340, h: 150 },
+          { type: "tree", label: "Árbol de elementos", w: 210, h: 160 },
+          { type: "progress", label: "Barra de progreso", w: 220, h: 24 },
+          { type: "gauge", label: "Indicador circular", w: 110, h: 110 },
+          { type: "bar_chart", label: "Gráfico de barras", w: 250, h: 150 },
+          { type: "line_chart", label: "Gráfico de líneas", w: 250, h: 150 }
+        ]
+      }
+    ];
+
+    const FLAT_COMPONENTS = COMPONENT_CATEGORIES.flatMap(c => c.items);
+
+    const EVENT_TYPES = [
+      { value: "click", label: "Click" },
+      { value: "change", label: "Change" },
+      { value: "input", label: "Input" },
+      { value: "mouseover", label: "Mouse Over" },
+      { value: "dblclick", label: "Doble Click" }
+    ];
+
+    const ACTION_TYPES = [
+      { value: "show_message", label: "Mostrar mensaje" },
+      { value: "open_modal", label: "Abrir ventana modal" },
+      { value: "close_modal", label: "Cerrar ventana modal" },
+      { value: "switch_tab", label: "Cambiar de pestaña" },
+      { value: "toggle_visibility", label: "Mostrar / ocultar elemento" },
+      { value: "clear_fields", label: "Limpiar campos" },
+      { value: "math_op", label: "Operación matemática" },
+      { value: "set_text", label: "Cambiar texto de etiqueta/elemento" },
+      { value: "toggle_enabled", label: "Activar / desactivar control" },
+      { value: "navigate_window", label: "Navegar entre pantallas" }
+    ];
+
+    /* =====================================================================
+       B. INLINE SVG ICON GENERATOR
+       ===================================================================== */
+    function renderComponentSvg(type) {
+      const map = {
+        button: '<rect x="3" y="6" width="18" height="12" rx="2"/><line x1="7" y1="12" x2="17" y2="12"/>',
+        label: '<path d="M4 7V4h16v3M12 4v16M8 20h8"/>',
+        input: '<rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="13" y2="12"/>',
+        textarea: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="14" y2="13"/>',
+        password: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="16" cy="12" r="1.2"/>',
+        checkbox: '<rect x="4" y="4" width="16" height="16" rx="3"/><polyline points="8 12 11 15 16 9"/>',
+        radio: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>',
+        select: '<rect x="2" y="6" width="20" height="12" rx="2"/><polyline points="15 10.5 17.5 13 20 10.5"/>',
+        listbox: '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="6" y1="8" x2="18" y2="8"/><line x1="6" y1="12" x2="15" y2="12"/><line x1="6" y1="16" x2="17" y2="16"/>',
+        number: '<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="15 10 17 8 19 10"/><polyline points="15 14 17 16 19 14"/>',
+        slider: '<line x1="3" y1="12" x2="21" y2="12"/><circle cx="14" cy="12" r="3" fill="currentColor"/>',
+        date: '<rect x="3" y="5" width="18" height="15" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/>',
+        menubar: '<rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="12" x2="9" y2="12"/><line x1="12" y1="12" x2="15" y2="12"/>',
+        dropdown_menu: '<rect x="3" y="5" width="18" height="6" rx="1"/><polyline points="6 14 12 19 18 14"/>',
+        context_menu: '<rect x="5" y="3" width="14" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/>',
+        toolbar: '<rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="7" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="17" cy="12" r="1.5"/>',
+        icon_button: '<rect x="4" y="4" width="16" height="16" rx="3"/><polygon points="10 8 16 12 10 16"/>',
+        nav_button: '<polyline points="15 18 9 12 15 6"/>',
+        panel: '<rect x="3" y="4" width="18" height="16" rx="2"/>',
+        groupbox: '<rect x="3" y="6" width="18" height="14" rx="2"/><line x1="6" y1="6" x2="14" y2="6" stroke-width="3"/>',
+        tabs: '<path d="M3 9h6l1-3h11v14H3z"/>',
+        accordion: '<rect x="3" y="4" width="18" height="5" rx="1"/><rect x="3" y="11" width="18" height="9" rx="1"/>',
+        modal_box: '<rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="17" y1="6.5" x2="19" y2="6.5"/>',
+        dialog_box: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><line x1="13" y1="16" x2="18" y2="16"/>',
+        sidebar: '<rect x="3" y="3" width="7" height="18" rx="1"/><rect x="12" y="3" width="9" height="18" rx="1" stroke-dasharray="2 2"/>',
+        statusbar: '<rect x="2" y="14" width="20" height="6" rx="1"/><line x1="2" y1="10" x2="22" y2="10" stroke-dasharray="2 2"/>',
+        image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><polyline points="21 15 16 10 5 20"/>',
+        video: '<rect x="2" y="5" width="14" height="14" rx="2"/><polygon points="22 7 16 12 22 17"/>',
+        audio: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>',
+        icon_el: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+        chart_generic: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+        canvas_draw: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>',
+        table: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="10" y1="4" x2="10" y2="20"/>',
+        tree: '<line x1="6" y1="4" x2="6" y2="18"/><line x1="6" y1="8" x2="12" y2="8"/><line x1="6" y1="13" x2="15" y2="13"/><line x1="6" y1="18" x2="13" y2="18"/>',
+        progress: '<rect x="2" y="8" width="20" height="8" rx="4"/><rect x="4" y="10" width="11" height="4" rx="2" fill="currentColor"/>',
+        gauge: '<circle cx="12" cy="12" r="8" stroke-dasharray="38 14"/><circle cx="12" cy="12" r="2"/>',
+        bar_chart: '<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+        line_chart: '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="17 7 21 7 21 11"/>'
+      };
+      return `<svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${map[type] || map.panel}</svg>`;
+    }
+
+    /* =====================================================================
+       C. DEFAULT COMPONENT FACTORY & SCHEMA
+       ===================================================================== */
+    let uidCounter = 100;
+    function nextUid(prefix = "el") {
+      uidCounter += 1;
+      return `${prefix}_${uidCounter}`;
+    }
+
+    function createComponent(type, x = 40, y = 40, overrides = {}) {
+      const meta = FLAT_COMPONENTS.find(c => c.type === type) || { type, label: type, w: 140, h: 36 };
+      const id = overrides.id || nextUid(type);
+      const base = {
+        id,
+        type,
+        name: overrides.name || `${meta.label} (${id.split("_")[1]})`,
+        text: overrides.text !== undefined ? overrides.text : defaultTextForType(type),
+        x,
+        y,
+        w: overrides.w || meta.w,
+        h: overrides.h || meta.h,
+        visible: overrides.visible !== undefined ? overrides.visible : true,
+        enabled: overrides.enabled !== undefined ? overrides.enabled : true,
+        locked: overrides.locked !== undefined ? overrides.locked : false,
+        style: Object.assign({
+          bgColor: defaultBgForType(type),
+          textColor: defaultFgForType(type),
+          fontFamily: "Segoe UI, sans-serif",
+          fontSize: 13,
+          bold: type === "button" || type === "menubar" || type === "modal_box",
+          italic: false,
+          align: defaultAlignForType(type),
+          borderWidth: defaultBorderWidthForType(type),
+          borderStyle: "solid",
+          borderColor: defaultBorderColorForType(type),
+          borderRadius: defaultRadiusForType(type),
+          shadow: "none",
+          margin: "0px",
+          padding: defaultPaddingForType(type)
+        }, overrides.style || {}),
+        props: Object.assign(defaultPropsForType(type), overrides.props || {}),
+        events: Array.isArray(overrides.events) ? overrides.events : []
+      };
+      return base;
+    }
+
+    function defaultTextForType(type) {
+      const dict = {
+        button: "Aceptar",
+        label: "Etiqueta de texto",
+        input: "",
+        textarea: "Texto multilínea...",
+        password: "",
+        checkbox: "Aceptar condiciones",
+        radio: "Opción A",
+        select: "Seleccionar...",
+        listbox: "Elemento 1\nElemento 2\nElemento 3",
+        number: "10",
+        slider: "50",
+        date: "2026-12-14",
+        menubar: "Archivo   Editar   Ver   Herramientas   Ayuda",
+        dropdown_menu: "Opciones ▾",
+        context_menu: "Cortar\nCopiar\nPegar\nEliminar",
+        toolbar: "Nuevo | Abrir | Guardar | Buscar | Ajustes",
+        icon_button: "▶ Ejecutar",
+        nav_button: "← Anterior",
+        panel: "",
+        groupbox: "Grupo de opciones",
+        tabs: "General|Avanzado|Registro",
+        accordion: "Sección 1: Detalles generales",
+        modal_box: "Ventana Modal",
+        dialog_box: "Confirmación del sistema",
+        sidebar: "Panel Lateral\n• Inicio\n• Usuarios\n• Reportes\n• Ajustes",
+        statusbar: "Estado: Conectado | Listo",
+        image: "",
+        video: "Reproductor de Vídeo",
+        audio: "Audio_01.mp3",
+        icon_el: "★",
+        chart_generic: "Gráfico de datos",
+        canvas_draw: "Lienzo de dibujo",
+        table: "ID,Nombre,Estado\n101,Servidor A,Activo\n102,Nodo B,En espera",
+        tree: "Raíz Sistema\n  Carpeta Config\n  Carpeta Logs",
+        progress: "65",
+        gauge: "72",
+        bar_chart: "Ene:45,Feb:70,Mar:55,Abr:88",
+        line_chart: "15,28,22,42,38,56"
+      };
+      return dict[type] !== undefined ? dict[type] : metaLabelFallback(type);
+    }
+
+    function metaLabelFallback(type) {
+      const found = FLAT_COMPONENTS.find(c => c.type === type);
+      return found ? found.label : type;
+    }
+
+    function defaultBgForType(type) {
+      if (type === "button") return "#2563eb";
+      if (type === "nav_button" || type === "icon_button" || type === "dropdown_menu") return "#e2e8f0";
+      if (type === "panel" || type === "groupbox" || type === "tabs" || type === "accordion") return "#f8fafc";
+      if (type === "modal_box" || type === "dialog_box") return "#ffffff";
+      if (type === "sidebar") return "#1e293b";
+      if (type === "menubar" || type === "toolbar" || type === "statusbar") return "#f1f5f9";
+      if (type === "input" || type === "textarea" || type === "password" || type === "select" || type === "listbox" || type === "number" || type === "date") return "#ffffff";
+      if (type === "label" || type === "checkbox" || type === "radio" || type === "slider" || type === "icon_el") return "transparent";
+      return "#ffffff";
+    }
+
+    function defaultFgForType(type) {
+      if (type === "button") return "#ffffff";
+      if (type === "sidebar") return "#f1f5f9";
+      return "#111827";
+    }
+
+    function defaultAlignForType(type) {
+      if (type === "button" || type === "icon_button" || type === "nav_button" || type === "dropdown_menu" || type === "icon_el") return "center";
+      if (type === "menubar" || type === "toolbar" || type === "statusbar") return "left";
+      return "left";
+    }
+
+    function defaultBorderWidthForType(type) {
+      if (type === "label" || type === "checkbox" || type === "radio" || type === "slider" || type === "icon_el") return 0;
+      if (type === "modal_box" || type === "dialog_box") return 2;
+      return 1;
+    }
+
+    function defaultBorderColorForType(type) {
+      if (type === "button") return "#1d4ed8";
+      if (type === "modal_box" || type === "dialog_box") return "#334155";
+      return "#cbd5e1";
+    }
+
+    function defaultRadiusForType(type) {
+      if (type === "button" || type === "input" || type === "select" || type === "icon_button" || type === "nav_button") return 5;
+      if (type === "modal_box" || type === "dialog_box" || type === "panel" || type === "groupbox") return 7;
+      return 4;
+    }
+
+    function defaultPaddingForType(type) {
+      if (type === "label" || type === "checkbox" || type === "radio" || type === "slider") return "2px";
+      if (type === "panel" || type === "groupbox" || type === "modal_box" || type === "dialog_box") return "10px";
+      return "4px 8px";
+    }
+
+    function defaultPropsForType(type) {
+      switch (type) {
+        case "button":
+        case "icon_button":
+        case "nav_button":
+          return { actionHint: "click", variant: "primary", icon: "" };
+        case "input":
+        case "textarea":
+        case "password":
+          return { placeholder: "Escribir aquí...", maxLength: 200 };
+        case "select":
+        case "listbox":
+          return { options: "Opción 1, Opción 2, Opción 3", selectedOption: "Opción 1" };
+        case "number":
+        case "slider":
+        case "progress":
+        case "gauge":
+          return { min: 0, max: 100, step: 1, value: type === "progress" ? 65 : (type === "gauge" ? 72 : 50) };
+        case "image":
+          return { src: "", objectFit: "cover", alt: "Imagen" };
+        case "table":
+          return { rows: 3, cols: 3, headers: "ID,Nombre,Estado" };
+        case "tabs":
+          return { tabsList: "Pestaña 1, Pestaña 2, Pestaña 3", activeTab: 0, tabContent: "Contenido activo de la pestaña." };
+        case "modal_box":
+        case "dialog_box":
+          return { isOpenDefault: false, bodyText: "Contenido del cuadro modal o diálogo." };
+        default:
+          return {};
+      }
+    }
+
+    /* =====================================================================
+       D. 10 PREDEFINED PROJECT TEMPLATES
+       ===================================================================== */
+    function buildTemplates() {
+      const makeWin = (id, title, w, h, elements) => ({ id, title, width: w, height: h, elements });
+
+      return [
+        {
+          id: "gestion",
+          name: "Programa de gestión",
+          desc: "ERP de facturación y clientes con menú superior, tabla de pedidos y acciones.",
+          project: {
+            name: "Sistema Gestión Comercial",
+            activeWindowId: "win_main",
+            windows: [
+              makeWin("win_main", "Gestión Principal", 860, 540, [
+                createComponent("menubar", 0, 0, { w: 860, h: 32, text: "Archivo   Clientes   Facturación   Informes   Ayuda" }),
+                createComponent("toolbar", 12, 40, { w: 836, h: 38, text: "Nuevo Cliente | Nueva Factura | Buscar | Exportar PDF" }),
+                createComponent("label", 16, 92, { w: 260, h: 28, text: "Cartera de Clientes y Pedidos", style: { fontSize: 17, bold: true } }),
+                createComponent("input", 16, 128, { w: 230, h: 32, props: { placeholder: "Buscar por cliente o CIF..." } }),
+                createComponent("button", 256, 128, {
+                  w: 110, h: 32, text: "Buscar",
+                  events: [{ event: "click", action: "show_message", params: { message: "Búsqueda ejecutada en catálogo de clientes." } }]
+                }),
+                createComponent("button", 376, 128, {
+                  w: 135, h: 32, text: "Abrir Modal", style: { bgColor: "#0f766e", borderColor: "#0f766e" },
+                  events: [{ event: "click", action: "open_modal", params: { targetId: "modal_nuevo_cli" } }]
+                }),
+                createComponent("table", 16, 170, { w: 560, h: 240, text: "Código,Cliente,Importe,Estado\nC-001,Industrias Norte,2450€,Pagada\nC-002,Logística Sur,1180€,Pendiente\nC-003,Taller Central,890€,Pagada" }),
+                createComponent("groupbox", 590, 170, { w: 254, h: 240, text: "Resumen rápido" }),
+                createComponent("label", 605, 205, { w: 220, h: 24, text: "Facturación mes: 4.520,00 €", style: { bold: true } }),
+                createComponent("progress", 605, 240, { w: 220, h: 22, text: "78", props: { value: 78 } }),
+                createComponent("modal_box", 240, 140, { id: "modal_nuevo_cli", w: 360, h: 210, text: "Alta Rápida de Cliente", props: { isOpenDefault: false, bodyText: "Complete los datos del cliente y pulse Guardar." } }),
+                createComponent("statusbar", 0, 512, { w: 860, h: 28, text: "ERP v2.4 · Base de datos local sincronizada" })
+              ])
+            ]
+          }
+        },
+        {
+          id: "admin",
+          name: "Panel de administración",
+          desc: "Dashboard administrativo con barra lateral, métricas y gráficos.",
+          project: {
+            name: "Panel de Administración",
+            activeWindowId: "win_admin",
+            windows: [
+              makeWin("win_admin", "Dashboard Admin", 900, 560, [
+                createComponent("sidebar", 0, 0, { w: 195, h: 560, text: "ADMIN PANEL\n\n• Dashboard\n• Usuarios\n• Roles & Permisos\n• Auditoría\n• Ajustes" }),
+                createComponent("label", 215, 16, { w: 320, h: 30, text: "Panel de Control del Sistema", style: { fontSize: 18, bold: true } }),
+                createComponent("panel", 215, 58, { w: 210, h: 95, style: { bgColor: "#eff6ff", borderColor: "#93c5fd" } }),
+                createComponent("label", 228, 68, { w: 180, h: 20, text: "Usuarios Activos", style: { fontSize: 11, textColor: "#1d4ed8", bold: true } }),
+                createComponent("label", 228, 94, { id: "lbl_users", w: 180, h: 36, text: "1,284", style: { fontSize: 24, bold: true } }),
+                createComponent("panel", 440, 58, { w: 210, h: 95, style: { bgColor: "#f0fdf4", borderColor: "#86efac" } }),
+                createComponent("label", 453, 68, { w: 180, h: 20, text: "Disponibilidad (SLA)", style: { fontSize: 11, textColor: "#15803d", bold: true } }),
+                createComponent("label", 453, 94, { w: 180, h: 36, text: "99.98%", style: { fontSize: 24, bold: true } }),
+                createComponent("gauge", 670, 54, { w: 110, h: 105, text: "84", props: { value: 84 } }),
+                createComponent("bar_chart", 215, 172, { w: 320, h: 180, text: "Lun:40,Mar:65,Mie:52,Jue:80,Vie:92" }),
+                createComponent("line_chart", 550, 172, { w: 325, h: 180, text: "20,35,31,49,44,68" }),
+                createComponent("table", 215, 368, { w: 660, h: 155, text: "Usuario,Rol,Último Acceso,Estado\nadmin,SuperAdmin,Hace 2m,Activo\njsanchez,Editor,Hace 18m,Activo\nmruiz,Auditor,Ayer,Activo" })
+              ])
+            ]
+          }
+        },
+        {
+          id: "registro",
+          name: "Formulario de registro",
+          desc: "Formulario completo con validación visual, campos, selección y eventos.",
+          project: {
+            name: "Formulario de Registro",
+            activeWindowId: "win_reg",
+            windows: [
+              makeWin("win_reg", "Registro de Cuenta", 640, 520, [
+                createComponent("panel", 90, 28, { w: 460, h: 460, style: { bgColor: "#ffffff", borderColor: "#cbd5e1", shadow: "md" } }),
+                createComponent("label", 115, 44, { w: 400, h: 30, text: "Crear Nueva Cuenta", style: { fontSize: 19, bold: true } }),
+                createComponent("label", 115, 86, { w: 140, h: 24, text: "Nombre completo:" }),
+                createComponent("input", 115, 110, { id: "inp_nombre", w: 405, h: 34, props: { placeholder: "Ej. Elena Serra" } }),
+                createComponent("label", 115, 154, { w: 140, h: 24, text: "Correo electrónico:" }),
+                createComponent("input", 115, 178, { id: "inp_email", w: 405, h: 34, props: { placeholder: "elena@ejemplo.com" } }),
+                createComponent("label", 115, 222, { w: 140, h: 24, text: "Contraseña:" }),
+                createComponent("password", 115, 246, { id: "inp_pass", w: 195, h: 34, props: { placeholder: "••••••••" } }),
+                createComponent("select", 325, 246, { w: 195, h: 34, props: { options: "Plan Estándar,Plan Profesional,Plan Empresa", selectedOption: "Plan Profesional" } }),
+                createComponent("checkbox", 115, 294, { w: 380, h: 26, text: "Acepto los términos y política de privacidad" }),
+                createComponent("button", 115, 340, {
+                  w: 190, h: 38, text: "Registrar usuario",
+                  events: [{ event: "click", action: "show_message", params: { message: "¡Registro enviado correctamente!" } }]
+                }),
+                createComponent("button", 320, 340, {
+                  w: 200, h: 38, text: "Limpiar formulario", style: { bgColor: "#64748b", borderColor: "#475569" },
+                  events: [{ event: "click", action: "clear_fields", params: {} }]
+                }),
+                createComponent("label", 115, 396, { id: "lbl_estado_reg", w: 405, h: 26, text: "Estado: Esperando datos del formulario", style: { textColor: "#475569", italic: true } })
+              ])
+            ]
+          }
+        },
+        {
+          id: "inventario",
+          name: "Aplicación de inventario",
+          desc: "Control de almacén, stock mínimo, categorías y tabla de existencias.",
+          project: {
+            name: "Control de Inventario",
+            activeWindowId: "win_inv",
+            windows: [
+              makeWin("win_inv", "Almacén y Stock", 840, 520, [
+                createComponent("label", 20, 16, { w: 340, h: 28, text: "Inventario de Almacén Central", style: { fontSize: 18, bold: true } }),
+                createComponent("groupbox", 20, 54, { w: 800, h: 92, text: "Nuevo movimiento de stock" }),
+                createComponent("input", 36, 86, { id: "inv_sku", w: 130, h: 32, props: { placeholder: "SKU / Código" } }),
+                createComponent("input", 176, 86, { id: "inv_item", w: 220, h: 32, props: { placeholder: "Descripción del artículo" } }),
+                createComponent("number", 406, 86, { id: "inv_qty", w: 110, h: 32, text: "25", props: { value: 25, min: 0, max: 9999 } }),
+                createComponent("select", 526, 86, { w: 150, h: 32, props: { options: "Entrada (+),Salida (-),Ajuste", selectedOption: "Entrada (+)" } }),
+                createComponent("button", 686, 86, {
+                  w: 118, h: 32, text: "Registrar",
+                  events: [{ event: "click", action: "show_message", params: { message: "Movimiento de inventario registrado." } }]
+                }),
+                createComponent("table", 20, 160, { w: 560, h: 315, text: "SKU,Artículo,Categoría,Stock,Mínimo\nART-01,Sensor Óptico X2,Electrónica,140,30\nART-02,Válvula Neumática,Mecánica,18,25\nART-03,Cable Apantallado 10m,Cableado,320,50\nART-04,Fuente 24V 5A,Energía,42,15" }),
+                createComponent("panel", 595, 160, { w: 225, h: 315, style: { bgColor: "#f8fafc" } }),
+                createComponent("label", 610, 174, { w: 195, h: 24, text: "Capacidad Almacén", style: { bold: true } }),
+                createComponent("progress", 610, 206, { w: 195, h: 22, text: "68", props: { value: 68 } }),
+                createComponent("label", 610, 242, { w: 195, h: 24, text: "Alertas bajo mínimo: 1", style: { textColor: "#b91c1c", bold: true } }),
+                createComponent("button", 610, 282, {
+                  w: 195, h: 34, text: "Generar pedido reposición",
+                  events: [{ event: "click", action: "show_message", params: { message: "Orden de reposición generada para ART-02." } }]
+                })
+              ])
+            ]
+          }
+        },
+        {
+          id: "calculo",
+          name: "Programa de cálculo",
+          desc: "Calculadora y motor de fórmulas matemáticas interactivo mediante eventos.",
+          project: {
+            name: "Programa de Cálculo",
+            activeWindowId: "win_calc",
+            windows: [
+              makeWin("win_calc", "Calculadora Técnica", 560, 460, [
+                createComponent("panel", 35, 24, { w: 490, h: 405, style: { bgColor: "#f8fafc", borderColor: "#94a3b8" } }),
+                createComponent("label", 55, 38, { w: 450, h: 28, text: "Calculadora y Evaluador de Expresiones", style: { fontSize: 16, bold: true } }),
+                createComponent("label", 55, 78, { w: 120, h: 24, text: "Valor A:" }),
+                createComponent("input", 55, 102, { id: "val_a", w: 140, h: 34, text: "24", props: { placeholder: "Número A" } }),
+                createComponent("label", 210, 78, { w: 120, h: 24, text: "Valor B:" }),
+                createComponent("input", 210, 102, { id: "val_b", w: 140, h: 34, text: "6", props: { placeholder: "Número B" } }),
+                createComponent("label", 55, 152, { w: 450, h: 24, text: "Expresión matemática (usa {val_a} y {val_b}):" }),
+                createComponent("input", 55, 176, { id: "expr_box", w: 450, h: 34, text: "({val_a} + {val_b}) * 2" }),
+                createComponent("button", 55, 224, {
+                  w: 145, h: 36, text: "Calcular (A + B)",
+                  events: [{ event: "click", action: "math_op", params: { expression: "Number({val_a}) + Number({val_b})", targetId: "res_label" } }]
+                }),
+                createComponent("button", 212, 224, {
+                  w: 145, h: 36, text: "Multiplicar (A × B)",
+                  events: [{ event: "click", action: "math_op", params: { expression: "Number({val_a}) * Number({val_b})", targetId: "res_label" } }]
+                }),
+                createComponent("button", 369, 224, {
+                  w: 136, h: 36, text: "Evaluar Fórmula", style: { bgColor: "#0f766e", borderColor: "#0f766e" },
+                  events: [{ event: "click", action: "math_op", params: { expression: "({val_a} + {val_b}) * 2", targetId: "res_label" } }]
+                }),
+                createComponent("panel", 55, 276, { w: 450, h: 86, style: { bgColor: "#0f172a", borderColor: "#1e293b" } }),
+                createComponent("label", 70, 286, { w: 200, h: 18, text: "RESULTADO", style: { fontSize: 10, textColor: "#94a3b8", bold: true } }),
+                createComponent("label", 70, 308, { id: "res_label", w: 420, h: 42, text: "60", style: { fontSize: 26, textColor: "#38bdf8", bold: true } })
+              ])
+            ]
+          }
+        },
+        {
+          id: "monitorizacion",
+          name: "Panel de monitorización",
+          desc: "Supervisión de telemetría, CPU, memoria, sensores y estado en tiempo real.",
+          project: {
+            name: "Panel de Monitorización",
+            activeWindowId: "win_mon",
+            windows: [
+              makeWin("win_mon", "Monitorización en Vivo", 860, 520, [
+                createComponent("label", 20, 14, { w: 420, h: 28, text: "Monitorización de Infraestructura y Sensores", style: { fontSize: 17, bold: true } }),
+                createComponent("gauge", 24, 56, { w: 120, h: 115, text: "62", props: { value: 62 } }),
+                createComponent("label", 24, 174, { w: 120, h: 22, text: "CPU Node-01", style: { align: "center", bold: true } }),
+                createComponent("gauge", 164, 56, { w: 120, h: 115, text: "79", props: { value: 79 } }),
+                createComponent("label", 164, 174, { w: 120, h: 22, text: "Memoria RAM", style: { align: "center", bold: true } }),
+                createComponent("line_chart", 308, 54, { w: 530, h: 145, text: "32,45,39,58,51,64,59,72" }),
+                createComponent("bar_chart", 24, 214, { w: 400, h: 175, text: "S1:42,S2:58,S3:31,S4:76,S5:64" }),
+                createComponent("textarea", 440, 214, { w: 398, h: 175, text: "[12:01:04] OK  Nodo edge-madrid latencia 11ms\n[12:01:19] OK  Sensor térmico rack-B 23.4°C\n[12:01:42] WARN Pico de tráfico en interfaz eth0 (79%)\n[12:02:05] OK  Backup incremental completado" }),
+                createComponent("button", 24, 405, {
+                  w: 165, h: 34, text: "Forzar diagnóstico",
+                  events: [{ event: "click", action: "show_message", params: { message: "Diagnóstico completado: todos los servicios operativos." } }]
+                }),
+                createComponent("statusbar", 0, 492, { w: 860, h: 28, text: "Telemetría activa · Intervalo: 2000ms" })
+              ])
+            ]
+          }
+        },
+        {
+          id: "educativa",
+          name: "Aplicación educativa",
+          desc: "Entorno interactivo de aprendizaje con pestañas, lecciones y evaluación.",
+          project: {
+            name: "Aula Interactiva",
+            activeWindowId: "win_edu",
+            windows: [
+              makeWin("win_edu", "Módulo de Aprendizaje", 800, 500, [
+                createComponent("label", 24, 16, { w: 460, h: 30, text: "Curso: Fundamentos de Arquitectura de Software", style: { fontSize: 18, bold: true } }),
+                createComponent("progress", 520, 22, { w: 250, h: 22, text: "45", props: { value: 45 } }),
+                createComponent("tabs", 24, 58, { w: 510, h: 240, text: "Lección 1|Ejercicio|Notas", props: { tabsList: "Lección 1, Ejercicio, Notas", activeTab: 0, tabContent: "El patrón MVC separa los datos (Modelo), la interfaz (Vista) y la lógica de control (Controlador)." } }),
+                createComponent("groupbox", 550, 58, { w: 226, h: 240, text: "Autoevaluación rápida" }),
+                createComponent("label", 564, 88, { w: 198, h: 42, text: "¿Qué componente gestiona las interacciones del usuario?" }),
+                createComponent("radio", 564, 136, { w: 190, h: 26, text: "Controlador / Eventos" }),
+                createComponent("radio", 564, 164, { w: 190, h: 26, text: "Hoja de estilos" }),
+                createComponent("button", 564, 206, {
+                  w: 196, h: 34, text: "Comprobar respuesta",
+                  events: [{ event: "click", action: "show_message", params: { message: "¡Correcto! Los eventos y controladores gestionan la interacción." } }]
+                }),
+                createComponent("textarea", 24, 314, { w: 752, h: 150, text: "Apuntes del estudiante:\n- Revisar desacople entre interfaz y lógica de negocio.\n- Practicar composición de componentes reutilizables." })
+              ])
+            ]
+          }
+        },
+        {
+          id: "configuracion",
+          name: "Interfaz de configuración",
+          desc: "Preferencias del sistema, red, apariencia, notificaciones y seguridad.",
+          project: {
+            name: "Configuración del Sistema",
+            activeWindowId: "win_cfg",
+            windows: [
+              makeWin("win_cfg", "Ajustes y Preferencias", 740, 490, [
+                createComponent("label", 24, 16, { w: 360, h: 28, text: "Configuración de la Aplicación", style: { fontSize: 18, bold: true } }),
+                createComponent("groupbox", 24, 54, { w: 335, h: 350, text: "General y Apariencia" }),
+                createComponent("label", 40, 86, { w: 130, h: 24, text: "Idioma de interfaz:" }),
+                createComponent("select", 175, 84, { w: 165, h: 30, props: { options: "Español,English,Français,Deutsch", selectedOption: "Español" } }),
+                createComponent("checkbox", 40, 128, { w: 290, h: 26, text: "Iniciar automáticamente con el sistema" }),
+                createComponent("checkbox", 40, 160, { w: 290, h: 26, text: "Mostrar notificaciones de escritorio" }),
+                createComponent("checkbox", 40, 192, { w: 290, h: 26, text: "Guardado automático cada 5 minutos" }),
+                createComponent("label", 40, 232, { w: 290, h: 22, text: "Nivel de detalle de registro (Log):" }),
+                createComponent("slider", 40, 258, { w: 295, h: 28, text: "70", props: { value: 70 } }),
+                createComponent("groupbox", 376, 54, { w: 340, h: 350, text: "Red y Seguridad" }),
+                createComponent("label", 392, 86, { w: 130, h: 24, text: "Servidor / Host:" }),
+                createComponent("input", 392, 110, { w: 305, h: 32, text: "192.168.1.50" }),
+                createComponent("label", 392, 152, { w: 130, h: 24, text: "Puerto de escucha:" }),
+                createComponent("number", 392, 176, { w: 130, h: 32, text: "8080", props: { value: 8080, min: 1, max: 65535 } }),
+                createComponent("checkbox", 392, 224, { w: 290, h: 26, text: "Forzar conexión cifrada TLS" }),
+                createComponent("button", 24, 424, {
+                  w: 150, h: 36, text: "Guardar cambios",
+                  events: [{ event: "click", action: "show_message", params: { message: "Preferencias guardadas correctamente." } }]
+                }),
+                createComponent("button", 186, 424, {
+                  w: 160, h: 36, text: "Restaurar valores", style: { bgColor: "#64748b", borderColor: "#475569" },
+                  events: [{ event: "click", action: "show_message", params: { message: "Valores predeterminados restaurados." } }]
+                })
+              ])
+            ]
+          }
+        },
+        {
+          id: "telecom",
+          name: "Programa de telecomunicaciones",
+          desc: "Consola de enlaces RF/IP, frecuencia, ganancia, SNR y registro de tramas.",
+          project: {
+            name: "Consola Telecomunicaciones",
+            activeWindowId: "win_tel",
+            windows: [
+              makeWin("win_tel", "Enlace RF / IP", 840, 500, [
+                createComponent("label", 20, 14, { w: 450, h: 28, text: "Estación de Control de Telecomunicaciones", style: { fontSize: 17, bold: true } }),
+                createComponent("panel", 20, 52, { w: 380, h: 215, style: { bgColor: "#f8fafc" } }),
+                createComponent("label", 36, 64, { w: 340, h: 22, text: "Parámetros de Transmisión", style: { bold: true } }),
+                createComponent("label", 36, 94, { w: 150, h: 24, text: "Frecuencia (MHz):" }),
+                createComponent("number", 190, 92, { w: 185, h: 30, text: "2450", props: { value: 2450, min: 100, max: 6000 } }),
+                createComponent("label", 36, 132, { w: 150, h: 24, text: "Modulación:" }),
+                createComponent("select", 190, 130, { w: 185, h: 30, props: { options: "OFDM-64QAM,QPSK,GFSK,LoRa", selectedOption: "OFDM-64QAM" } }),
+                createComponent("label", 36, 170, { w: 150, h: 24, text: "Potencia TX (dBm):" }),
+                createComponent("slider", 190, 170, { w: 185, h: 28, text: "65", props: { value: 65 } }),
+                createComponent("button", 36, 212, {
+                  w: 160, h: 34, text: "Transmitir trama",
+                  events: [{ event: "click", action: "show_message", params: { message: "Trama de prueba transmitida · ACK recibido (-61 dBm)." } }]
+                }),
+                createComponent("line_chart", 416, 52, { w: 404, h: 215, text: "48,52,49,61,57,63,60,66" }),
+                createComponent("textarea", 20, 282, { w: 800, h: 175, text: "[RX] SYNC LOCKED | Carrier: 2450.00 MHz | SNR: 28.4 dB | BER: 1.2e-7\n[TX] Frame #1042 sent (512 bytes) -> ACK OK\n[RX] RSSI: -61.5 dBm | Link Margin: +14.2 dB" })
+              ])
+            ]
+          }
+        },
+        {
+          id: "simulador",
+          name: "Simulador técnico",
+          desc: "Simulador paramétrico con controles deslizantes, lienzo de dibujo y resultados.",
+          project: {
+            name: "Simulador Técnico",
+            activeWindowId: "win_sim",
+            windows: [
+              makeWin("win_sim", "Simulador Físico / Técnico", 840, 500, [
+                createComponent("label", 20, 14, { w: 420, h: 28, text: "Simulador Paramétrico de Sistema", style: { fontSize: 17, bold: true } }),
+                createComponent("groupbox", 20, 52, { w: 280, h: 415, text: "Variables de entrada" }),
+                createComponent("label", 36, 84, { w: 240, h: 22, text: "Frecuencia angular ω (rad/s)" }),
+                createComponent("slider", 36, 110, { w: 245, h: 28, text: "55", props: { value: 55 } }),
+                createComponent("label", 36, 150, { w: 240, h: 22, text: "Amortiguamiento ζ" }),
+                createComponent("slider", 36, 176, { w: 245, h: 28, text: "35", props: { value: 35 } }),
+                createComponent("label", 36, 216, { w: 240, h: 22, text: "Paso temporal Δt (ms):" }),
+                createComponent("number", 36, 240, { w: 120, h: 30, text: "10", props: { value: 10, min: 1, max: 500 } }),
+                createComponent("checkbox", 36, 286, { w: 240, h: 26, text: "Modo alta precisión" }),
+                createComponent("button", 36, 330, {
+                  w: 245, h: 36, text: "Ejecutar simulación",
+                  events: [{ event: "click", action: "show_message", params: { message: "Simulación ejecutada · Convergencia estable." } }]
+                }),
+                createComponent("canvas_draw", 316, 52, { w: 504, h: 235, text: "Área de trazado técnico (arrastra para dibujar)" }),
+                createComponent("line_chart", 316, 300, { w: 504, h: 167, text: "10,38,24,52,33,64,47,58" })
+              ])
+            ]
+          }
+        }
+      ];
+    }
+
+    const TEMPLATES = buildTemplates();
+
+    /* =====================================================================
+       E. APPLICATION STATE & HISTORY MANAGER (UNDO / REDO)
+       ===================================================================== */
+    const STORAGE_KEY = "web_gui_designer_project_v1";
+    const THEME_KEY = "web_gui_designer_theme_v1";
+
+    let state = {
+      project: null,
+      selectedIds: [],
+      clipboard: [],
+      styleClipboard: null,
+      history: [],
+      historyIndex: -1,
+      zoom: 1,
+      showGrid: true,
+      snapToGrid: true,
+      activeLeftTab: "components",
+      activeRightTab: "props",
+      previewWindowId: null
+    };
+
+    function createBlankProject(name = "Proyecto Sin Título") {
+      uidCounter = 100;
+      const winId = "win_1";
+      return {
+        name,
+        activeWindowId: winId,
+        windows: [
+          {
+            id: winId,
+            title: "Ventana Principal",
+            width: 820,
+            height: 520,
+            elements: [
+              createComponent("label", 28, 24, { w: 320, h: 30, text: "Nueva Aplicación", style: { fontSize: 18, bold: true } }),
+              createComponent("button", 28, 72, {
+                w: 140, h: 36, text: "Pulsar aquí",
+                events: [{ event: "click", action: "show_message", params: { message: "¡Evento Click ejecutado!" } }]
+              })
+            ]
+          }
+        ]
+      };
+    }
+
+    function getActiveWindow() {
+      if (!state.project || !Array.isArray(state.project.windows)) return null;
+      return state.project.windows.find(w => w.id === state.project.activeWindowId) || state.project.windows[0];
+    }
+
+    function getSelectedElements() {
+      const win = getActiveWindow();
+      if (!win) return [];
+      return win.elements.filter(el => state.selectedIds.includes(el.id));
+    }
+
+    function pushHistory(saveAuto = true) {
+      const snapshot = JSON.stringify(state.project);
+      if (state.historyIndex >= 0 && state.history[state.historyIndex] === snapshot) {
+        if (saveAuto) autoSaveLocalStorage();
+        return;
+      }
+      state.history = state.history.slice(0, state.historyIndex + 1);
+      state.history.push(snapshot);
+      if (state.history.length > 60) {
+        state.history.shift();
+      } else {
+        state.historyIndex += 1;
+      }
+      updateUndoRedoButtons();
+      if (saveAuto) autoSaveLocalStorage();
+    }
+
+    function undo() {
+      if (state.historyIndex <= 0) return;
+      state.historyIndex -= 1;
+      state.project = JSON.parse(state.history[state.historyIndex]);
+      state.selectedIds = [];
+      updateUndoRedoButtons();
+      fullRender();
+      setStatus("Deshacer aplicado");
+    }
+
+    function redo() {
+      if (state.historyIndex >= state.history.length - 1) return;
+      state.historyIndex += 1;
+      state.project = JSON.parse(state.history[state.historyIndex]);
+      state.selectedIds = [];
+      updateUndoRedoButtons();
+      fullRender();
+      setStatus("Rehacer aplicado");
+    }
+
+    function updateUndoRedoButtons() {
+      document.getElementById("btn-undo").disabled = state.historyIndex <= 0;
+      document.getElementById("btn-redo").disabled = state.historyIndex >= state.history.length - 1;
+    }
+
+    function autoSaveLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.project));
+      } catch (err) {
+        console.warn("LocalStorage no disponible o cuota excedida:", err);
+      }
+    }
+
+    function loadInitialProject() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.windows) && parsed.windows.length > 0) {
+            state.project = parsed;
+            state.history = [JSON.stringify(parsed)];
+            state.historyIndex = 0;
+            updateUndoRedoButtons();
+            setStatus(`Proyecto recuperado: "${parsed.name}"`);
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn("Error recuperando proyecto local:", err);
+      }
+      state.project = createBlankProject();
+      state.history = [JSON.stringify(state.project)];
+      state.historyIndex = 0;
+      updateUndoRedoButtons();
+    }
+
+    /* =====================================================================
+       F. UI HELPERS: TOASTS, STATUS BAR & CUSTOM PROMPT MODAL
+       ===================================================================== */
+    function showToast(msg, isError = false) {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      el.className = "toast-msg" + (isError ? " error" : "");
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.2s";
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById("status-message");
+      if (el) el.textContent = msg;
+    }
+
+    let promptCallback = null;
+    function openPromptModal(title, label, defaultValue, cb) {
+      document.getElementById("prompt-title").textContent = title;
+      document.getElementById("prompt-label").textContent = label;
+      const input = document.getElementById("prompt-input");
+      input.value = defaultValue || "";
+      promptCallback = cb;
+      document.getElementById("modal-prompt").classList.add("open");
+      setTimeout(() => { input.focus(); input.select(); }, 30);
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("open");
+    }
+
+    /* =====================================================================
+       G. COMPONENT LIBRARY & HIERARCHY / LAYERS RENDERING
+       ===================================================================== */
+    function renderComponentLibrary(filterText = "") {
+      const container = document.getElementById("components-scroll");
+      const query = filterText.trim().toLowerCase();
+      container.innerHTML = "";
+
+      COMPONENT_CATEGORIES.forEach(cat => {
+        const matches = query
+          ? cat.items.filter(it => it.label.toLowerCase().includes(query) || it.type.toLowerCase().includes(query))
+          : cat.items;
+        if (query && matches.length === 0) return;
+
+        const group = document.createElement("div");
+        group.className = "cat-group";
+
+        const hdr = document.createElement("button");
+        hdr.className = "cat-header";
+        hdr.type = "button";
+        hdr.innerHTML = `<span>${cat.title}</span><span class="cat-count">${matches.length}</span>`;
+
+        const body = document.createElement("div");
+        body.className = "cat-body";
+
+        hdr.addEventListener("click", () => {
+          body.classList.toggle("collapsed");
+        });
+
+        matches.forEach(item => {
+          const tile = document.createElement("button");
+          tile.className = "comp-tile";
+          tile.type = "button";
+          tile.draggable = true;
+          tile.title = `Arrastrar o hacer clic para añadir "${item.label}"`;
+          tile.innerHTML = `${renderComponentSvg(item.type)}<span class="comp-tile-label">${item.label}</span>`;
+
+          tile.addEventListener("dragstart", e => {
+            e.dataTransfer.setData("text/plain", item.type);
+            e.dataTransfer.effectAllowed = "copy";
+          });
+
+          tile.addEventListener("click", () => {
+            addComponentToActiveWindow(item.type, 45 + (state.selectedIds.length * 14), 45 + (state.selectedIds.length * 14));
+          });
+
+          body.appendChild(tile);
+        });
+
+        group.appendChild(hdr);
+        group.appendChild(body);
+        container.appendChild(group);
+      });
+    }
+
+    function renderLayersList() {
+      const list = document.getElementById("layers-list");
+      const win = getActiveWindow();
+      list.innerHTML = "";
+      if (!win) return;
+
+      // Topmost layer first (reverse array order)
+      const reversed = [...win.elements].reverse();
+      reversed.forEach(el => {
+        const row = document.createElement("div");
+        const isSel = state.selectedIds.includes(el.id);
+        row.className = "layer-item" + (isSel ? " selected" : "");
+
+        const lockBtn = document.createElement("button");
+        lockBtn.className = "layer-mini-btn";
+        lockBtn.type = "button";
+        lockBtn.title = el.locked ? "Desbloquear" : "Bloquear";
+        lockBtn.textContent = el.locked ? "🔒" : "🔓";
+        lockBtn.addEventListener("click", ev => {
+          ev.stopPropagation();
+          el.locked = !el.locked;
+          pushHistory();
+          fullRender();
+        });
+
+        const visBtn = document.createElement("button");
+        visBtn.className = "layer-mini-btn";
+        visBtn.type = "button";
+        visBtn.title = el.visible ? "Ocultar" : "Mostrar";
+        visBtn.textContent = el.visible ? "👁" : "🚫";
+        visBtn.addEventListener("click", ev => {
+          ev.stopPropagation();
+          el.visible = !el.visible;
+          pushHistory();
+          fullRender();
+        });
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "layer-name";
+        nameSpan.textContent = el.name || el.id;
+
+        const tag = document.createElement("span");
+        tag.className = "layer-type-tag";
+        tag.textContent = el.type;
+
+        row.appendChild(lockBtn);
+        row.appendChild(visBtn);
+        row.appendChild(nameSpan);
+        row.appendChild(tag);
+
+        row.addEventListener("click", () => {
+          state.selectedIds = [el.id];
+          renderCanvas();
+          renderLayersList();
+          renderInspector();
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    /* =====================================================================
+       H. COMPONENT VISUAL ELEMENT BUILDER (SHARED DESIGN & RUNTIME)
+       ===================================================================== */
+    function applyComponentCssToDom(domEl, comp) {
+      domEl.style.left = `${comp.x}px`;
+      domEl.style.top = `${comp.y}px`;
+      domEl.style.width = `${comp.w}px`;
+      domEl.style.height = `${comp.h}px`;
+      domEl.style.display = comp.visible ? "flex" : "none";
+      domEl.style.backgroundColor = comp.style.bgColor;
+      domEl.style.color = comp.style.textColor;
+      domEl.style.fontFamily = comp.style.fontFamily;
+      domEl.style.fontSize = `${comp.style.fontSize}px`;
+      domEl.style.fontWeight = comp.style.bold ? "700" : "400";
+      domEl.style.fontStyle = comp.style.italic ? "italic" : "normal";
+      domEl.style.textAlign = comp.style.align;
+      domEl.style.justifyContent = comp.style.align === "center" ? "center" : (comp.style.align === "right" ? "flex-end" : "flex-start");
+      domEl.style.borderWidth = `${comp.style.borderWidth}px`;
+      domEl.style.borderStyle = comp.style.borderStyle;
+      domEl.style.borderColor = comp.style.borderColor;
+      domEl.style.borderRadius = `${comp.style.borderRadius}px`;
+      domEl.style.margin = comp.style.margin || "0px";
+      domEl.style.padding = comp.style.padding || "0px";
+
+      const shadowMap = {
+        none: "none",
+        sm: "0 1px 3px rgba(0,0,0,0.14)",
+        md: "0 4px 12px rgba(0,0,0,0.18)",
+        lg: "0 10px 25px rgba(0,0,0,0.25)"
+      };
+      domEl.style.boxShadow = shadowMap[comp.style.shadow] || "none";
+    }
+
+    function buildComponentInnerDom(comp, isRuntime) {
+      const wrap = document.createElement("div");
+      wrap.style.width = "100%";
+      wrap.style.height = "100%";
+      wrap.style.overflow = "hidden";
+      wrap.style.display = "flex";
+      wrap.style.alignItems = "center";
+      wrap.style.justifyContent = comp.style.align === "center" ? "center" : (comp.style.align === "right" ? "flex-end" : "flex-start");
+      wrap.style.pointerEvents = isRuntime ? "auto" : "none";
+
+      const t = comp.type;
+      if (t === "input" || t === "password") {
+        const inp = document.createElement("input");
+        inp.type = t === "password" ? "password" : "text";
+        inp.value = comp.text || "";
+        inp.placeholder = comp.props.placeholder || "";
+        if (comp.props.maxLength) inp.maxLength = Number(comp.props.maxLength);
+        inp.disabled = !comp.enabled;
+        inp.style.width = "100%";
+        inp.style.height = "100%";
+        inp.style.border = "none";
+        inp.style.background = "transparent";
+        inp.style.color = "inherit";
+        inp.style.font = "inherit";
+        wrap.appendChild(inp);
+        return wrap;
+      }
+
+      if (t === "textarea") {
+        const ta = document.createElement("textarea");
+        ta.value = comp.text || "";
+        ta.placeholder = comp.props.placeholder || "";
+        ta.disabled = !comp.enabled;
+        ta.style.width = "100%";
+        ta.style.height = "100%";
+        ta.style.border = "none";
+        ta.style.resize = "none";
+        ta.style.background = "transparent";
+        ta.style.color = "inherit";
+        ta.style.font = "inherit";
+        wrap.appendChild(ta);
+        return wrap;
+      }
+
+      if (t === "number") {
+        const num = document.createElement("input");
+        num.type = "number";
+        num.value = comp.text !== "" ? comp.text : ((comp.props && comp.props.value !== undefined) ? comp.props.value : 0);
+        if (comp.props.min !== undefined) num.min = comp.props.min;
+        if (comp.props.max !== undefined) num.max = comp.props.max;
+        num.disabled = !comp.enabled;
+        num.style.width = "100%";
+        num.style.height = "100%";
+        num.style.border = "none";
+        num.style.background = "transparent";
+        num.style.color = "inherit";
+        num.style.font = "inherit";
+        wrap.appendChild(num);
+        return wrap;
+      }
+
+      if (t === "date") {
+        const dt = document.createElement("input");
+        dt.type = "date";
+        dt.value = comp.text || "2026-12-14";
+        dt.disabled = !comp.enabled;
+        dt.style.width = "100%";
+        dt.style.height = "100%";
+        dt.style.border = "none";
+        dt.style.background = "transparent";
+        dt.style.color = "inherit";
+        dt.style.font = "inherit";
+        wrap.appendChild(dt);
+        return wrap;
+      }
+
+      if (t === "checkbox" || t === "radio") {
+        const box = document.createElement("input");
+        box.type = t;
+        box.disabled = !comp.enabled;
+        box.style.marginRight = "6px";
+        const span = document.createElement("span");
+        span.textContent = comp.text || "";
+        wrap.appendChild(box);
+        wrap.appendChild(span);
+        return wrap;
+      }
+
+      if (t === "select") {
+        const sel = document.createElement("select");
+        sel.disabled = !comp.enabled;
+        sel.style.width = "100%";
+        sel.style.height = "100%";
+        sel.style.border = "none";
+        sel.style.background = "transparent";
+        sel.style.color = "inherit";
+        sel.style.font = "inherit";
+        const opts = String(comp.props.options || comp.text || "Opción 1, Opción 2").split(",").map(s => s.trim()).filter(Boolean);
+        opts.forEach(o => {
+          const op = document.createElement("option");
+          op.value = o;
+          op.textContent = o;
+          if (o === comp.props.selectedOption) op.selected = true;
+          sel.appendChild(op);
+        });
+        wrap.appendChild(sel);
+        return wrap;
+      }
+
+      if (t === "listbox") {
+        const lb = document.createElement("select");
+        lb.multiple = true;
+        lb.disabled = !comp.enabled;
+        lb.style.width = "100%";
+        lb.style.height = "100%";
+        lb.style.border = "none";
+        lb.style.background = "transparent";
+        lb.style.color = "inherit";
+        lb.style.font = "inherit";
+        const lines = String(comp.text || "").split("\n").filter(Boolean);
+        lines.forEach(line => {
+          const op = document.createElement("option");
+          op.textContent = line;
+          lb.appendChild(op);
+        });
+        wrap.appendChild(lb);
+        return wrap;
+      }
+
+      if (t === "slider") {
+        const rng = document.createElement("input");
+        rng.type = "range";
+        rng.min = (comp.props && comp.props.min !== undefined) ? comp.props.min : 0;
+        rng.max = (comp.props && comp.props.max !== undefined) ? comp.props.max : 100;
+        rng.value = (comp.props && comp.props.value !== undefined) ? comp.props.value : (Number(comp.text) || 50);
+        rng.disabled = !comp.enabled;
+        rng.style.width = "100%";
+        wrap.appendChild(rng);
+        return wrap;
+      }
+
+      if (t === "progress") {
+        const rawProg = (comp.props && comp.props.value !== undefined) ? comp.props.value : comp.text;
+        const val = Math.max(0, Math.min(100, Number(rawProg) || 0));
+        const track = document.createElement("div");
+        track.style.width = "100%";
+        track.style.height = "100%";
+        track.style.background = "rgba(148,163,184,0.25)";
+        track.style.borderRadius = "4px";
+        track.style.overflow = "hidden";
+        track.style.position = "relative";
+
+        const fill = document.createElement("div");
+        fill.style.width = `${val}%`;
+        fill.style.height = "100%";
+        fill.style.background = "#2563eb";
+        fill.style.transition = "width 0.2s";
+
+        const pct = document.createElement("span");
+        pct.textContent = `${val}%`;
+        pct.style.position = "absolute";
+        pct.style.inset = "0";
+        pct.style.display = "flex";
+        pct.style.alignItems = "center";
+        pct.style.justifyContent = "center";
+        pct.style.fontSize = "11px";
+        pct.style.fontWeight = "700";
+
+        track.appendChild(fill);
+        track.appendChild(pct);
+        wrap.appendChild(track);
+        return wrap;
+      }
+
+      if (t === "gauge") {
+        const rawGauge = (comp.props && comp.props.value !== undefined) ? comp.props.value : comp.text;
+        const val = Math.max(0, Math.min(100, Number(rawGauge) || 0));
+        const size = Math.min(comp.w, comp.h);
+        wrap.innerHTML = `
+          <svg width="${size}" height="${size}" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#2563eb" stroke-width="10"
+              stroke-dasharray="${(val / 100) * 238.76} 238.76"
+              transform="rotate(-90 50 50)" stroke-linecap="round"/>
+            <text x="50" y="55" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${val}%</text>
+          </svg>`;
+        return wrap;
+      }
+
+      if (t === "bar_chart" || t === "line_chart" || t === "chart_generic") {
+        const rawNums = String(comp.text || "20,45,35,60,50")
+          .split(",")
+          .map(part => {
+            const pieces = part.split(":");
+            return Number(pieces[pieces.length - 1].trim());
+          })
+          .filter(n => !Number.isNaN(n));
+        const nums = rawNums.length ? rawNums : [25, 50, 35, 70];
+        const maxVal = Math.max(...nums, 1);
+        const w = Math.max(80, comp.w - 12);
+        const h = Math.max(50, comp.h - 14);
+
+        if (t === "bar_chart") {
+          const barW = Math.max(8, (w / nums.length) - 6);
+          const bars = nums.map((n, idx) => {
+            const bh = (n / maxVal) * (h - 10);
+            const bx = 6 + idx * (w / nums.length);
+            const by = h - bh;
+            return `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="2" fill="#2563eb"/>`;
+          }).join("");
+          wrap.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${bars}</svg>`;
+        } else {
+          const pts = nums.map((n, idx) => {
+            const px = 8 + (idx / Math.max(nums.length - 1, 1)) * (w - 16);
+            const py = h - 8 - (n / maxVal) * (h - 16);
+            return `${px.toFixed(1)},${py.toFixed(1)}`;
+          }).join(" ");
+          wrap.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+            <polyline fill="none" stroke="#16a34a" stroke-width="2.5" points="${pts}"/>
+          </svg>`;
+        }
+        return wrap;
+      }
+
+      if (t === "table") {
+        const rows = String(comp.text || "Col1,Col2\nA,B").split("\n").filter(Boolean);
+        const tbl = document.createElement("table");
+        tbl.style.width = "100%";
+        tbl.style.height = "100%";
+        tbl.style.borderCollapse = "collapse";
+        tbl.style.fontSize = "11.5px";
+        rows.forEach((r, rIdx) => {
+          const tr = document.createElement("tr");
+          r.split(",").forEach(cell => {
+            const tag = rIdx === 0 ? "th" : "td";
+            const td = document.createElement(tag);
+            td.textContent = cell.trim();
+            td.style.border = "1px solid #cbd5e1";
+            td.style.padding = "3px 6px";
+            if (rIdx === 0) td.style.background = "rgba(148,163,184,0.22)";
+            tr.appendChild(td);
+          });
+          tbl.appendChild(tr);
+        });
+        wrap.appendChild(tbl);
+        return wrap;
+      }
+
+      if (t === "tabs") {
+        const tabsArr = String(comp.props.tabsList || comp.text || "Tab 1, Tab 2").split(",").map(s => s.trim()).filter(Boolean);
+        const activeIdx = Number(comp.props.activeTab) || 0;
+        const container = document.createElement("div");
+        container.style.width = "100%";
+        container.style.height = "100%";
+        container.style.display = "flex";
+        container.style.flexDirection = "column";
+
+        const bar = document.createElement("div");
+        bar.style.display = "flex";
+        bar.style.borderBottom = "1px solid #cbd5e1";
+        bar.style.background = "rgba(148,163,184,0.14)";
+
+        tabsArr.forEach((label, idx) => {
+          const tb = document.createElement("button");
+          tb.type = "button";
+          tb.textContent = label;
+          tb.style.padding = "5px 10px";
+          tb.style.fontSize = "11.5px";
+          tb.style.fontWeight = idx === activeIdx ? "700" : "400";
+          tb.style.background = idx === activeIdx ? "#ffffff" : "transparent";
+          tb.style.borderBottom = idx === activeIdx ? "2px solid #2563eb" : "none";
+          if (isRuntime) {
+            tb.addEventListener("click", () => {
+              comp.props.activeTab = idx;
+              renderPreviewStage();
+            });
+          }
+          bar.appendChild(tb);
+        });
+
+        const pane = document.createElement("div");
+        pane.style.flex = "1";
+        pane.style.padding = "8px";
+        pane.style.fontSize = "12px";
+        pane.textContent = comp.props.tabContent || `Contenido de ${tabsArr[activeIdx] || "pestaña"}`;
+
+        container.appendChild(bar);
+        container.appendChild(pane);
+        wrap.appendChild(container);
+        return wrap;
+      }
+
+      if (t === "image") {
+        if (comp.props.src) {
+          const img = document.createElement("img");
+          img.src = comp.props.src;
+          img.alt = comp.props.alt || comp.name;
+          img.style.width = "100%";
+          img.style.height = "100%";
+          img.style.objectFit = comp.props.objectFit || "cover";
+          img.onerror = () => {
+            img.replaceWith(makeMediaPlaceholder("Imagen no cargada"));
+          };
+          wrap.appendChild(img);
+          return wrap;
+        }
+        wrap.appendChild(makeMediaPlaceholder("IMG · Sin URL"));
+        return wrap;
+      }
+
+      if (t === "video") {
+        wrap.appendChild(makeMediaPlaceholder("▶ VÍDEO"));
+        return wrap;
+      }
+
+      if (t === "audio") {
+        const aud = document.createElement("div");
+        aud.style.width = "100%";
+        aud.style.display = "flex";
+        aud.style.alignItems = "center";
+        aud.style.gap = "8px";
+        aud.innerHTML = `<span>🔊</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(comp.text || "Audio")}</span><span style="font-size:10px;opacity:0.7;">00:00 / 03:24</span>`;
+        wrap.appendChild(aud);
+        return wrap;
+      }
+
+      if (t === "canvas_draw") {
+        const cvs = document.createElement("canvas");
+        cvs.width = Math.max(50, comp.w - 6);
+        cvs.height = Math.max(40, comp.h - 6);
+        const ctx = cvs.getContext("2d");
+        ctx.strokeStyle = "#94a3b8";
+        ctx.strokeRect(4, 4, cvs.width - 8, cvs.height - 8);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(comp.text || "Lienzo de dibujo", 12, 20);
+        if (isRuntime) {
+          let drawing = false;
+          cvs.addEventListener("mousedown", e => {
+            drawing = true;
+            const r = cvs.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
+          });
+          cvs.addEventListener("mousemove", e => {
+            if (!drawing) return;
+            const r = cvs.getBoundingClientRect();
+            ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
+            ctx.strokeStyle = "#2563eb";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          });
+          window.addEventListener("mouseup", () => { drawing = false; });
+        }
+        wrap.appendChild(cvs);
+        return wrap;
+      }
+
+      // Default text/multiline representation for buttons, labels, panels, groupboxes, menus, trees, sidebars, statusbars
+      const textDiv = document.createElement("div");
+      textDiv.style.width = "100%";
+      textDiv.style.whiteSpace = "pre-line";
+      textDiv.textContent = comp.text || "";
+      wrap.appendChild(textDiv);
+      return wrap;
+    }
+
+    function makeMediaPlaceholder(label) {
+      const d = document.createElement("div");
+      d.style.width = "100%";
+      d.style.height = "100%";
+      d.style.display = "flex";
+      d.style.alignItems = "center";
+      d.style.justifyContent = "center";
+      d.style.background = "rgba(148,163,184,0.16)";
+      d.style.border = "1px dashed #94a3b8";
+      d.style.borderRadius = "4px";
+      d.style.fontSize = "11px";
+      d.style.fontWeight = "600";
+      d.textContent = label;
+      return d;
+    }
+
+    /* =====================================================================
+       I. CENTRAL CANVAS RENDERING, DRAG & DROP, RESIZE, SNAP & MARQUEE
+       ===================================================================== */
+    function renderWindowTabs() {
+      const bar = document.getElementById("window-tabs-bar");
+      bar.innerHTML = "";
+
+      state.project.windows.forEach(win => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "win-tab" + (win.id === state.project.activeWindowId ? " active" : "");
+
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = win.title;
+        btn.appendChild(titleSpan);
+
+        if (state.project.windows.length > 1) {
+          const closeBtn = document.createElement("span");
+          closeBtn.className = "win-tab-close";
+          closeBtn.textContent = "×";
+          closeBtn.title = "Cerrar ventana";
+          closeBtn.addEventListener("click", ev => {
+            ev.stopPropagation();
+            deleteWindow(win.id);
+          });
+          btn.appendChild(closeBtn);
+        }
+
+        btn.addEventListener("click", () => {
+          state.project.activeWindowId = win.id;
+          state.selectedIds = [];
+          autoSaveLocalStorage();
+          fullRender();
+        });
+
+        btn.addEventListener("dblclick", () => {
+          openPromptModal("Renombrar ventana", "Nuevo título de ventana:", win.title, newTitle => {
+            if (newTitle && newTitle.trim()) {
+              win.title = newTitle.trim();
+              pushHistory();
+              fullRender();
+            }
+          });
+        });
+
+        bar.appendChild(btn);
+      });
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "win-tab";
+      addBtn.title = "Añadir nueva ventana al proyecto";
+      addBtn.textContent = "+ Ventana";
+      addBtn.addEventListener("click", () => {
+        const idx = state.project.windows.length + 1;
+        const newWin = {
+          id: `win_${Date.now()}`,
+          title: `Ventana ${idx}`,
+          width: 820,
+          height: 520,
+          elements: []
+        };
+        state.project.windows.push(newWin);
+        state.project.activeWindowId = newWin.id;
+        state.selectedIds = [];
+        pushHistory();
+        fullRender();
+      });
+      bar.appendChild(addBtn);
+    }
+
+    function deleteWindow(winId) {
+      if (state.project.windows.length <= 1) {
+        showToast("Debe existir al menos una ventana en el proyecto.", true);
+        return;
+      }
+      state.project.windows = state.project.windows.filter(w => w.id !== winId);
+      if (state.project.activeWindowId === winId) {
+        state.project.activeWindowId = state.project.windows[0].id;
+      }
+      state.selectedIds = [];
+      pushHistory();
+      fullRender();
+    }
+
+    function renderCanvas() {
+      const canvas = document.getElementById("design-canvas");
+      const scaleWrapper = document.getElementById("canvas-scale-wrapper");
+      const win = getActiveWindow();
+      if (!win) return;
+
+      canvas.style.width = `${win.width}px`;
+      canvas.style.height = `${win.height}px`;
+      canvas.classList.toggle("show-grid", state.showGrid);
+      scaleWrapper.style.transform = `scale(${state.zoom})`;
+
+      document.getElementById("win-w-input").value = win.width;
+      document.getElementById("win-h-input").value = win.height;
+      document.getElementById("zoom-label").textContent = `${Math.round(state.zoom * 100)}%`;
+
+      // Remove existing gui-node elements while keeping guides & marquee
+      canvas.querySelectorAll(".gui-node").forEach(n => n.remove());
+
+      win.elements.forEach((comp, zIdx) => {
+        const node = document.createElement("div");
+        node.className = "gui-node";
+        node.dataset.id = comp.id;
+        node.style.zIndex = String(zIdx + 1);
+
+        const isPrimary = state.selectedIds[state.selectedIds.length - 1] === comp.id;
+        const isMulti = state.selectedIds.includes(comp.id) && !isPrimary;
+        if (isPrimary) node.classList.add("selected");
+        if (isMulti) node.classList.add("multi-selected");
+        if (comp.locked) node.classList.add("locked");
+
+        applyComponentCssToDom(node, comp);
+        node.appendChild(buildComponentInnerDom(comp, false));
+
+        if (comp.locked && state.selectedIds.includes(comp.id)) {
+          const badge = document.createElement("div");
+          badge.className = "lock-badge";
+          badge.textContent = "Bloqueado";
+          node.appendChild(badge);
+        }
+
+        // Add 8 resize handles to primary selected unlocked element
+        if (isPrimary && !comp.locked && state.selectedIds.length === 1) {
+          ["nw", "n", "ne", "e", "se", "s", "sw", "w"].forEach(dir => {
+            const h = document.createElement("div");
+            h.className = `resize-handle rh-${dir}`;
+            h.dataset.dir = dir;
+            h.addEventListener("mousedown", ev => {
+              ev.stopPropagation();
+              startResizeElement(ev, comp, dir);
+            });
+            node.appendChild(h);
+          });
+        }
+
+        node.addEventListener("mousedown", ev => {
+          ev.stopPropagation();
+          onElementMouseDown(ev, comp);
+        });
+
+        canvas.appendChild(node);
+      });
+    }
+
+    function addComponentToActiveWindow(type, x, y) {
+      const win = getActiveWindow();
+      if (!win) return;
+      const snappedX = snapValue(Math.max(0, Math.min(win.width - 40, Math.round(x))));
+      const snappedY = snapValue(Math.max(0, Math.min(win.height - 24, Math.round(y))));
+      const comp = createComponent(type, snappedX, snappedY);
+      win.elements.push(comp);
+      state.selectedIds = [comp.id];
+      pushHistory();
+      fullRender();
+      setStatus(`Añadido "${comp.name}"`);
+    }
+
+    function snapValue(v) {
+      if (!state.snapToGrid) return v;
+      return Math.round(v / 10) * 10;
+    }
+
+    // Dragging elements & smart alignment guides
+    function onElementMouseDown(ev, comp) {
+      if (ev.button !== 0) return;
+      const canvas = document.getElementById("design-canvas");
+      canvas.focus();
+
+      if (ev.shiftKey) {
+        if (state.selectedIds.includes(comp.id)) {
+          state.selectedIds = state.selectedIds.filter(id => id !== comp.id);
+        } else {
+          state.selectedIds.push(comp.id);
+        }
+      } else if (!state.selectedIds.includes(comp.id)) {
+        state.selectedIds = [comp.id];
+      }
+
+      renderCanvas();
+      renderLayersList();
+      renderInspector();
+
+      if (comp.locked) return;
+
+      const win = getActiveWindow();
+      const movingEls = win.elements.filter(el => state.selectedIds.includes(el.id) && !el.locked);
+      if (!movingEls.length) return;
+
+      const startX = ev.clientX;
+      const startY = ev.clientY;
+      const initialCoords = new Map(movingEls.map(el => [el.id, { x: el.x, y: el.y, w: el.w, h: el.h }]));
+      const guideV = document.getElementById("snap-guide-v");
+      const guideH = document.getElementById("snap-guide-h");
+      let moved = false;
+
+      const others = win.elements.filter(el => !state.selectedIds.includes(el.id) && el.visible);
+
+      function onMove(moveEv) {
+        moved = true;
+        const dx = (moveEv.clientX - startX) / state.zoom;
+        const dy = (moveEv.clientY - startY) / state.zoom;
+
+        let activeGuideX = null;
+        let activeGuideY = null;
+
+        movingEls.forEach(el => {
+          const orig = initialCoords.get(el.id);
+          let nx = orig.x + dx;
+          let ny = orig.y + dy;
+
+          // Smart alignment snap against other components & canvas center
+          const snapTolerance = 5;
+          const myCenterX = nx + el.w / 2;
+          const myRight = nx + el.w;
+          const myCenterY = ny + el.h / 2;
+          const myBottom = ny + el.h;
+
+          for (const other of others) {
+            const oCenterX = other.x + other.w / 2;
+            const oRight = other.x + other.w;
+            const oCenterY = other.y + other.h / 2;
+            const oBottom = other.y + other.h;
+
+            if (Math.abs(nx - other.x) <= snapTolerance) { nx = other.x; activeGuideX = nx; }
+            else if (Math.abs(myCenterX - oCenterX) <= snapTolerance) { nx = oCenterX - el.w / 2; activeGuideX = oCenterX; }
+            else if (Math.abs(myRight - oRight) <= snapTolerance) { nx = oRight - el.w; activeGuideX = oRight; }
+
+            if (Math.abs(ny - other.y) <= snapTolerance) { ny = other.y; activeGuideY = ny; }
+            else if (Math.abs(myCenterY - oCenterY) <= snapTolerance) { ny = oCenterY - el.h / 2; activeGuideY = oCenterY; }
+            else if (Math.abs(myBottom - oBottom) <= snapTolerance) { ny = oBottom - el.h; activeGuideY = oBottom; }
+          }
+
+          if (activeGuideX === null && activeGuideY === null) {
+            nx = snapValue(nx);
+            ny = snapValue(ny);
+          }
+
+          el.x = Math.max(0, Math.min(win.width - 20, Math.round(nx)));
+          el.y = Math.max(0, Math.min(win.height - 20, Math.round(ny)));
+
+          const domNode = canvas.querySelector(`.gui-node[data-id="${el.id}"]`);
+          if (domNode) {
+            domNode.style.left = `${el.x}px`;
+            domNode.style.top = `${el.y}px`;
+          }
+        });
+
+        if (activeGuideX !== null) {
+          guideV.style.left = `${activeGuideX}px`;
+          guideV.style.display = "block";
+        } else {
+          guideV.style.display = "none";
+        }
+
+        if (activeGuideY !== null) {
+          guideH.style.top = `${activeGuideY}px`;
+          guideH.style.display = "block";
+        } else {
+          guideH.style.display = "none";
+        }
+      }
+
+      function onUp() {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        guideV.style.display = "none";
+        guideH.style.display = "none";
+        if (moved) {
+          pushHistory();
+          renderInspector();
+        }
+      }
+
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    }
+
+    function startResizeElement(ev, comp, dir) {
+      const startX = ev.clientX;
+      const startY = ev.clientY;
+      const orig = { x: comp.x, y: comp.y, w: comp.w, h: comp.h };
+      const canvas = document.getElementById("design-canvas");
+
+      function onMove(moveEv) {
+        const dx = (moveEv.clientX - startX) / state.zoom;
+        const dy = (moveEv.clientY - startY) / state.zoom;
+
+        let nx = orig.x;
+        let ny = orig.y;
+        let nw = orig.w;
+        let nh = orig.h;
+
+        if (dir.includes("e")) nw = Math.max(24, snapValue(orig.w + dx));
+        if (dir.includes("s")) nh = Math.max(20, snapValue(orig.h + dy));
+        if (dir.includes("w")) {
+          const proposedW = Math.max(24, orig.w - dx);
+          nx = snapValue(orig.x + (orig.w - proposedW));
+          nw = proposedW;
+        }
+        if (dir.includes("n")) {
+          const proposedH = Math.max(20, orig.h - dy);
+          ny = snapValue(orig.y + (orig.h - proposedH));
+          nh = proposedH;
+        }
+
+        comp.x = Math.max(0, Math.round(nx));
+        comp.y = Math.max(0, Math.round(ny));
+        comp.w = Math.round(nw);
+        comp.h = Math.round(nh);
+
+        const domNode = canvas.querySelector(`.gui-node[data-id="${comp.id}"]`);
+        if (domNode) {
+          domNode.style.left = `${comp.x}px`;
+          domNode.style.top = `${comp.y}px`;
+          domNode.style.width = `${comp.w}px`;
+          domNode.style.height = `${comp.h}px`;
+        }
+      }
+
+      function onUp() {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        pushHistory();
+        renderCanvas();
+        renderInspector();
+      }
+
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    }
+
+    // Canvas drag-over, drop & rubber-band marquee selection
+    function initCanvasInteractions() {
+      const canvas = document.getElementById("design-canvas");
+      const marquee = document.getElementById("marquee-box");
+
+      canvas.addEventListener("dragover", ev => {
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = "copy";
+        canvas.classList.add("drag-over");
+      });
+
+      canvas.addEventListener("dragleave", () => {
+        canvas.classList.remove("drag-over");
+      });
+
+      canvas.addEventListener("drop", ev => {
+        ev.preventDefault();
+        canvas.classList.remove("drag-over");
+        const compType = ev.dataTransfer.getData("text/plain");
+        if (!compType) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (ev.clientX - rect.left) / state.zoom;
+        const y = (ev.clientY - rect.top) / state.zoom;
+        addComponentToActiveWindow(compType, x, y);
+      });
+
+      canvas.addEventListener("mousedown", ev => {
+        if (ev.target !== canvas && ev.target !== marquee) return;
+        if (ev.button !== 0) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const startX = (ev.clientX - rect.left) / state.zoom;
+        const startY = (ev.clientY - rect.top) / state.zoom;
+
+        if (!ev.shiftKey) {
+          state.selectedIds = [];
+          renderCanvas();
+          renderLayersList();
+          renderInspector();
+        }
+
+        marquee.style.left = `${startX}px`;
+        marquee.style.top = `${startY}px`;
+        marquee.style.width = "0px";
+        marquee.style.height = "0px";
+        marquee.style.display = "block";
+
+        function onMove(moveEv) {
+          const curX = (moveEv.clientX - rect.left) / state.zoom;
+          const curY = (moveEv.clientY - rect.top) / state.zoom;
+          const left = Math.min(startX, curX);
+          const top = Math.min(startY, curY);
+          const w = Math.abs(curX - startX);
+          const h = Math.abs(curY - startY);
+
+          marquee.style.left = `${left}px`;
+          marquee.style.top = `${top}px`;
+          marquee.style.width = `${w}px`;
+          marquee.style.height = `${h}px`;
+
+          const win = getActiveWindow();
+          if (!win) return;
+          const hits = win.elements.filter(el =>
+            el.visible &&
+            el.x < left + w &&
+            el.x + el.w > left &&
+            el.y < top + h &&
+            el.y + el.h > top
+          ).map(el => el.id);
+
+          state.selectedIds = ev.shiftKey ? Array.from(new Set([...state.selectedIds, ...hits])) : hits;
+          renderCanvas();
+        }
+
+        function onUp() {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          marquee.style.display = "none";
+          renderLayersList();
+          renderInspector();
+        }
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+    }
+
+    /* =====================================================================
+       J. ALIGNMENT, DISTRIBUTION, COPY/PASTE/DUPLICATE & LAYER Z-ORDER
+       ===================================================================== */
+    function alignSelection(mode) {
+      const sel = getSelectedElements().filter(el => !el.locked);
+      if (sel.length < 2) {
+        showToast("Selecciona al menos 2 elementos para alinear.");
+        return;
+      }
+      const minX = Math.min(...sel.map(e => e.x));
+      const maxX = Math.max(...sel.map(e => e.x + e.w));
+      const minY = Math.min(...sel.map(e => e.y));
+      const maxY = Math.max(...sel.map(e => e.y + e.h));
+      const midX = (minX + maxX) / 2;
+      const midY = (minY + maxY) / 2;
+
+      sel.forEach(el => {
+        if (mode === "left") el.x = minX;
+        if (mode === "center") el.x = Math.round(midX - el.w / 2);
+        if (mode === "right") el.x = Math.round(maxX - el.w);
+        if (mode === "top") el.y = minY;
+        if (mode === "middle") el.y = Math.round(midY - el.h / 2);
+        if (mode === "bottom") el.y = Math.round(maxY - el.h);
+      });
+
+      pushHistory();
+      fullRender();
+    }
+
+    function distributeSelection(axis) {
+      const sel = getSelectedElements().filter(el => !el.locked);
+      if (sel.length < 3) {
+        showToast("Selecciona al menos 3 elementos para distribuir.");
+        return;
+      }
+      if (axis === "h") {
+        const sorted = [...sel].sort((a, b) => a.x - b.x);
+        const first = sorted[0].x;
+        const last = sorted[sorted.length - 1].x + sorted[sorted.length - 1].w;
+        const totalW = sorted.reduce((acc, item) => acc + item.w, 0);
+        const gap = (last - first - totalW) / (sorted.length - 1);
+        let cur = first;
+        sorted.forEach(item => {
+          item.x = Math.round(cur);
+          cur += item.w + gap;
+        });
+      } else {
+        const sorted = [...sel].sort((a, b) => a.y - b.y);
+        const first = sorted[0].y;
+        const last = sorted[sorted.length - 1].y + sorted[sorted.length - 1].h;
+        const totalH = sorted.reduce((acc, item) => acc + item.h, 0);
+        const gap = (last - first - totalH) / (sorted.length - 1);
+        let cur = first;
+        sorted.forEach(item => {
+          item.y = Math.round(cur);
+          cur += item.h + gap;
+        });
+      }
+      pushHistory();
+      fullRender();
+    }
+
+    function copySelected() {
+      const sel = getSelectedElements();
+      if (!sel.length) return;
+      state.clipboard = JSON.parse(JSON.stringify(sel));
+      setStatus(`Copiados ${sel.length} componente(s)`);
+    }
+
+    function pasteClipboard() {
+      if (!state.clipboard.length) return;
+      const win = getActiveWindow();
+      if (!win) return;
+      const newIds = [];
+      state.clipboard.forEach(item => {
+        const clone = JSON.parse(JSON.stringify(item));
+        clone.id = nextUid(clone.type);
+        clone.name = `${item.name} (Copia)`;
+        clone.x = Math.min(win.width - 30, item.x + 18);
+        clone.y = Math.min(win.height - 24, item.y + 18);
+        win.elements.push(clone);
+        newIds.push(clone.id);
+      });
+      state.selectedIds = newIds;
+      pushHistory();
+      fullRender();
+      setStatus(`Pegados ${newIds.length} componente(s)`);
+    }
+
+    function duplicateSelected() {
+      copySelected();
+      pasteClipboard();
+    }
+
+    function deleteSelected() {
+      const win = getActiveWindow();
+      if (!win || !state.selectedIds.length) return;
+      const count = state.selectedIds.length;
+      win.elements = win.elements.filter(el => !state.selectedIds.includes(el.id));
+      state.selectedIds = [];
+      pushHistory();
+      fullRender();
+      setStatus(`Eliminados ${count} componente(s)`);
+    }
+
+    function moveLayer(direction) {
+      const win = getActiveWindow();
+      if (!win || state.selectedIds.length !== 1) return;
+      const idx = win.elements.findIndex(e => e.id === state.selectedIds[0]);
+      if (idx === -1) return;
+      const targetIdx = direction === "up" ? idx + 1 : idx - 1;
+      if (targetIdx < 0 || targetIdx >= win.elements.length) return;
+      const [moved] = win.elements.splice(idx, 1);
+      win.elements.splice(targetIdx, 0, moved);
+      pushHistory();
+      fullRender();
+    }
+
+    /* =====================================================================
+       K. RIGHT INSPECTOR: GENERAL PROPERTIES, SPECIFIC PROPS & EVENTS
+       ===================================================================== */
+    function renderInspector() {
+      const container = document.getElementById("inspector-scroll");
+      container.innerHTML = "";
+
+      const sel = getSelectedElements();
+      if (sel.length === 0) {
+        container.innerHTML = `<div style="padding:14px;color:var(--text-muted);text-align:center;">
+          Selecciona un componente en el lienzo o en el árbol de capas para editar sus propiedades y eventos.
+        </div>`;
+        return;
+      }
+
+      if (sel.length > 1) {
+        container.innerHTML = `<div style="padding:12px;color:var(--text-secondary);">
+          <strong>${sel.length} elementos seleccionados.</strong><br/>
+          Usa la barra superior o del lienzo para alinear, distribuir, duplicar o eliminar.
+        </div>`;
+        return;
+      }
+
+      const comp = sel[0];
+
+      if (state.activeRightTab === "props") {
+        renderGeneralPropertiesSection(container, comp);
+        renderSpecificPropertiesSection(container, comp);
+      } else {
+        renderEventsSection(container, comp);
+      }
+    }
+
+    function renderGeneralPropertiesSection(container, comp) {
+      const sec = document.createElement("div");
+      sec.className = "insp-section";
+      sec.innerHTML = `<div class="insp-section-hdr">Propiedades generales</div>`;
+      const body = document.createElement("div");
+      body.className = "insp-section-body";
+
+      // Name & ID
+      body.appendChild(makeTextPropRow("Nombre", comp.name, val => {
+        comp.name = val;
+        pushHistory();
+        renderLayersList();
+      }));
+
+      body.appendChild(makeTextPropRow("ID", comp.id, val => {
+        const clean = val.replace(/[^a-zA-Z0-9_-]/g, "_");
+        if (!clean) return;
+        comp.id = clean;
+        state.selectedIds = [clean];
+        pushHistory();
+        renderCanvas();
+        renderLayersList();
+      }));
+
+      // Text / Content
+      if (comp.type === "textarea" || comp.type === "listbox" || comp.type === "table") {
+        const row = document.createElement("div");
+        row.className = "prop-row";
+        row.innerHTML = `<span class="prop-lbl">Contenido</span>`;
+        const ta = document.createElement("textarea");
+        ta.rows = 3;
+        ta.value = comp.text || "";
+        ta.addEventListener("change", () => {
+          comp.text = ta.value;
+          pushHistory();
+          renderCanvas();
+        });
+        row.appendChild(ta);
+        body.appendChild(row);
+      } else {
+        body.appendChild(makeTextPropRow("Texto", comp.text || "", val => {
+          comp.text = val;
+          pushHistory();
+          renderCanvas();
+        }));
+      }
+
+      // X, Y, Width, Height
+      const xywh = document.createElement("div");
+      xywh.className = "prop-grid-4";
+      [
+        ["X", "x"],
+        ["Y", "y"],
+        ["Ancho", "w"],
+        ["Alto", "h"]
+      ].forEach(([lbl, key]) => {
+        const cell = document.createElement("div");
+        cell.innerHTML = `<span class="mini-lbl">${lbl}</span>`;
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.style.width = "100%";
+        inp.value = comp[key];
+        inp.addEventListener("change", () => {
+          const n = Number(inp.value);
+          if (!Number.isNaN(n)) {
+            comp[key] = key === "w" ? Math.max(24, Math.round(n)) : (key === "h" ? Math.max(20, Math.round(n)) : Math.round(n));
+            pushHistory();
+            renderCanvas();
+          }
+        });
+        cell.appendChild(inp);
+        xywh.appendChild(cell);
+      });
+      body.appendChild(xywh);
+
+      // Visible & Enabled
+      const flagsRow = document.createElement("div");
+      flagsRow.className = "prop-grid-2";
+      flagsRow.innerHTML = `
+        <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;cursor:pointer;">
+          <input type="checkbox" id="prop-vis" ${comp.visible ? "checked" : ""}/> Visible
+        </label>
+        <label style="display:flex;align-items:center;gap:5px;font-size:11.5px;cursor:pointer;">
+          <input type="checkbox" id="prop-ena" ${comp.enabled ? "checked" : ""}/> Habilitado
+        </label>`;
+      flagsRow.querySelector("#prop-vis").addEventListener("change", e => {
+        comp.visible = e.target.checked;
+        pushHistory();
+        renderCanvas();
+        renderLayersList();
+      });
+      flagsRow.querySelector("#prop-ena").addEventListener("change", e => {
+        comp.enabled = e.target.checked;
+        pushHistory();
+        renderCanvas();
+      });
+      body.appendChild(flagsRow);
+
+      // Colors
+      body.appendChild(makeColorPropRow("Color fondo", comp.style.bgColor, val => {
+        comp.style.bgColor = val;
+        pushHistory();
+        renderCanvas();
+      }));
+      body.appendChild(makeColorPropRow("Color texto", comp.style.textColor, val => {
+        comp.style.textColor = val;
+        pushHistory();
+        renderCanvas();
+      }));
+
+      // Font family & size
+      const fontRow = document.createElement("div");
+      fontRow.className = "prop-row";
+      fontRow.innerHTML = `<span class="prop-lbl">Fuente</span>`;
+      const fWrap = document.createElement("div");
+      fWrap.style.display = "flex";
+      fWrap.style.gap = "4px";
+
+      const fSel = document.createElement("select");
+      fSel.style.flex = "1";
+      ["Segoe UI, sans-serif", "Arial, sans-serif", "Georgia, serif", "Courier New, monospace"].forEach(ff => {
+        const op = document.createElement("option");
+        op.value = ff;
+        op.textContent = ff.split(",")[0];
+        if (comp.style.fontFamily === ff) op.selected = true;
+        fSel.appendChild(op);
+      });
+      fSel.addEventListener("change", () => {
+        comp.style.fontFamily = fSel.value;
+        pushHistory();
+        renderCanvas();
+      });
+
+      const fSize = document.createElement("input");
+      fSize.type = "number";
+      fSize.min = 8;
+      fSize.max = 72;
+      fSize.style.width = "52px";
+      fSize.value = comp.style.fontSize;
+      fSize.addEventListener("change", () => {
+        comp.style.fontSize = Math.max(8, Number(fSize.value) || 13);
+        pushHistory();
+        renderCanvas();
+      });
+
+      fWrap.appendChild(fSel);
+      fWrap.appendChild(fSize);
+      fontRow.appendChild(fWrap);
+      body.appendChild(fontRow);
+
+      // Bold, Italic, Align
+      const styleBarRow = document.createElement("div");
+      styleBarRow.className = "prop-row";
+      styleBarRow.innerHTML = `<span class="prop-lbl">Estilo texto</span>`;
+      const tBar = document.createElement("div");
+      tBar.className = "style-toggle-bar";
+
+      const bBtn = makeToggleBtn("B", comp.style.bold, () => {
+        comp.style.bold = !comp.style.bold;
+        pushHistory();
+        renderCanvas();
+        renderInspector();
+      });
+      bBtn.style.fontWeight = "700";
+
+      const iBtn = makeToggleBtn("I", comp.style.italic, () => {
+        comp.style.italic = !comp.style.italic;
+        pushHistory();
+        renderCanvas();
+        renderInspector();
+      });
+      iBtn.style.fontStyle = "italic";
+
+      ["left", "center", "right"].forEach(al => {
+        const aBtn = makeToggleBtn(al === "left" ? "⫷" : (al === "center" ? "⫿" : "⫸"), comp.style.align === al, () => {
+          comp.style.align = al;
+          pushHistory();
+          renderCanvas();
+          renderInspector();
+        });
+        tBar.appendChild(aBtn);
+      });
+
+      tBar.prepend(iBtn);
+      tBar.prepend(bBtn);
+      styleBarRow.appendChild(tBar);
+      body.appendChild(styleBarRow);
+
+      // Border, Radius, Shadow, Margin, Padding
+      const brRow = document.createElement("div");
+      brRow.className = "prop-grid-2";
+      brRow.innerHTML = `
+        <div><span class="mini-lbl">Borde (px)</span><input type="number" min="0" max="12" style="width:100%" value="${comp.style.borderWidth}"/></div>
+        <div><span class="mini-lbl">Radio esquinas</span><input type="number" min="0" max="60" style="width:100%" value="${comp.style.borderRadius}"/></div>`;
+      const [bwInp, radInp] = brRow.querySelectorAll("input");
+      bwInp.addEventListener("change", () => {
+        comp.style.borderWidth = Math.max(0, Number(bwInp.value) || 0);
+        pushHistory();
+        renderCanvas();
+      });
+      radInp.addEventListener("change", () => {
+        comp.style.borderRadius = Math.max(0, Number(radInp.value) || 0);
+        pushHistory();
+        renderCanvas();
+      });
+      body.appendChild(brRow);
+
+      body.appendChild(makeColorPropRow("Color borde", comp.style.borderColor, val => {
+        comp.style.borderColor = val;
+        pushHistory();
+        renderCanvas();
+      }));
+
+      const shRow = document.createElement("div");
+      shRow.className = "prop-row";
+      shRow.innerHTML = `<span class="prop-lbl">Sombra</span>`;
+      const shSel = document.createElement("select");
+      [["none", "Sin sombra"], ["sm", "Suave"], ["md", "Media"], ["lg", "Pronunciada"]].forEach(([v, l]) => {
+        const op = document.createElement("option");
+        op.value = v;
+        op.textContent = l;
+        if (comp.style.shadow === v) op.selected = true;
+        shSel.appendChild(op);
+      });
+      shSel.addEventListener("change", () => {
+        comp.style.shadow = shSel.value;
+        pushHistory();
+        renderCanvas();
+      });
+      shRow.appendChild(shSel);
+      body.appendChild(shRow);
+
+      const spRow = document.createElement("div");
+      spRow.className = "prop-grid-2";
+      spRow.innerHTML = `
+        <div><span class="mini-lbl">Márgenes</span><input type="text" style="width:100%" value="${escapeAttr(comp.style.margin)}"/></div>
+        <div><span class="mini-lbl">Espaciado</span><input type="text" style="width:100%" value="${escapeAttr(comp.style.padding)}"/></div>`;
+      const [mInp, pInp] = spRow.querySelectorAll("input");
+      mInp.addEventListener("change", () => {
+        comp.style.margin = mInp.value || "0px";
+        pushHistory();
+        renderCanvas();
+      });
+      pInp.addEventListener("change", () => {
+        comp.style.padding = pInp.value || "0px";
+        pushHistory();
+        renderCanvas();
+      });
+      body.appendChild(spRow);
+
+      sec.appendChild(body);
+      container.appendChild(sec);
+    }
+
+    function renderSpecificPropertiesSection(container, comp) {
+      const sec = document.createElement("div");
+      sec.className = "insp-section";
+      sec.innerHTML = `<div class="insp-section-hdr">Propiedades específicas (${comp.type})</div>`;
+      const body = document.createElement("div");
+      body.className = "insp-section-body";
+
+      if (comp.type === "input" || comp.type === "textarea" || comp.type === "password") {
+        body.appendChild(makeTextPropRow("Placeholder", comp.props.placeholder || "", v => {
+          comp.props.placeholder = v;
+          pushHistory();
+          renderCanvas();
+        }));
+        body.appendChild(makeTextPropRow("Long. máx", String((comp.props && comp.props.maxLength !== undefined) ? comp.props.maxLength : 200), v => {
+          comp.props.maxLength = Math.max(1, Number(v) || 200);
+          pushHistory();
+          renderCanvas();
+        }));
+      } else if (comp.type === "select" || comp.type === "listbox") {
+        body.appendChild(makeTextPropRow("Opciones", comp.props.options || "", v => {
+          comp.props.options = v;
+          pushHistory();
+          renderCanvas();
+        }));
+        body.appendChild(makeTextPropRow("Selección", comp.props.selectedOption || "", v => {
+          comp.props.selectedOption = v;
+          pushHistory();
+          renderCanvas();
+        }));
+      } else if (comp.type === "image") {
+        body.appendChild(makeTextPropRow("URL / Archivo", comp.props.src || "", v => {
+          comp.props.src = v;
+          pushHistory();
+          renderCanvas();
+        }));
+        body.appendChild(makeTextPropRow("Ajuste", comp.props.objectFit || "cover", v => {
+          comp.props.objectFit = v;
+          pushHistory();
+          renderCanvas();
+        }));
+      } else if (comp.type === "tabs") {
+        body.appendChild(makeTextPropRow("Pestañas", comp.props.tabsList || "", v => {
+          comp.props.tabsList = v;
+          pushHistory();
+          renderCanvas();
+        }));
+        body.appendChild(makeTextPropRow("Activa (0..n)", String((comp.props && comp.props.activeTab !== undefined) ? comp.props.activeTab : 0), v => {
+          comp.props.activeTab = Math.max(0, Number(v) || 0);
+          pushHistory();
+          renderCanvas();
+        }));
+        body.appendChild(makeTextPropRow("Texto pestaña", comp.props.tabContent || "", v => {
+          comp.props.tabContent = v;
+          pushHistory();
+          renderCanvas();
+        }));
+      } else if (["number", "slider", "progress", "gauge"].includes(comp.type)) {
+        const curVal = (comp.props && comp.props.value !== undefined) ? comp.props.value : (comp.text || 0);
+        const curMin = (comp.props && comp.props.min !== undefined) ? comp.props.min : 0;
+        const curMax = (comp.props && comp.props.max !== undefined) ? comp.props.max : 100;
+        body.appendChild(makeTextPropRow("Valor", String(curVal), v => {
+          const num = Number(v) || 0;
+          comp.props.value = num;
+          comp.text = String(num);
+          pushHistory();
+          renderCanvas();
+        }));
+        body.appendChild(makeTextPropRow("Mínimo", String(curMin), v => {
+          comp.props.min = Number(v) || 0;
+          pushHistory();
+          renderCanvas();
+        }));
+        body.appendChild(makeTextPropRow("Máximo", String(curMax), v => {
+          comp.props.max = Number(v) || 100;
+          pushHistory();
+          renderCanvas();
+        }));
+      } else if (comp.type === "table") {
+        body.appendChild(makeTextPropRow("Encabezados", comp.props.headers || "", v => {
+          comp.props.headers = v;
+          const lines = String(comp.text || "").split("\n");
+          if (lines.length > 0 && v.trim()) {
+            lines[0] = v.trim();
+            comp.text = lines.join("\n");
+          }
+          pushHistory();
+          renderCanvas();
+        }));
+      } else {
+        body.appendChild(makeTextPropRow("Acción / Nota", comp.props.actionHint || "", v => {
+          comp.props.actionHint = v;
+          pushHistory();
+        }));
+      }
+
+      sec.appendChild(body);
+      container.appendChild(sec);
+    }
+
+    function renderEventsSection(container, comp) {
+      const sec = document.createElement("div");
+      sec.className = "insp-section";
+      const hdr = document.createElement("div");
+      hdr.className = "insp-section-hdr";
+      hdr.innerHTML = `<span>Eventos de ${escapeHtml(comp.name)}</span>`;
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn-small-primary";
+      addBtn.textContent = "+ Evento";
+      addBtn.addEventListener("click", () => {
+        comp.events.push({
+          event: "click",
+          action: "show_message",
+          params: { message: `Acción ejecutada desde ${comp.name}` }
+        });
+        pushHistory();
+        renderInspector();
+      });
+      hdr.appendChild(addBtn);
+      sec.appendChild(hdr);
+
+      const body = document.createElement("div");
+      body.className = "insp-section-body";
+
+      if (!comp.events.length) {
+        body.innerHTML = `<div style="color:var(--text-muted);font-size:11.5px;">Sin eventos configurados. Pulsa "+ Evento" para asociar una acción.</div>`;
+      }
+
+      const win = getActiveWindow();
+      const allElements = win ? win.elements : [];
+
+      comp.events.forEach((evObj, idx) => {
+        const card = document.createElement("div");
+        card.className = "event-card";
+
+        const top = document.createElement("div");
+        top.className = "event-card-top";
+
+        const evSel = document.createElement("select");
+        evSel.style.flex = "1";
+        EVENT_TYPES.forEach(et => {
+          const op = document.createElement("option");
+          op.value = et.value;
+          op.textContent = `Evento: ${et.label}`;
+          if (evObj.event === et.value) op.selected = true;
+          evSel.appendChild(op);
+        });
+        evSel.addEventListener("change", () => {
+          evObj.event = evSel.value;
+          pushHistory();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-small-danger";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => {
+          comp.events.splice(idx, 1);
+          pushHistory();
+          renderInspector();
+        });
+
+        top.appendChild(evSel);
+        top.appendChild(delBtn);
+        card.appendChild(top);
+
+        const actSel = document.createElement("select");
+        actSel.style.width = "100%";
+        ACTION_TYPES.forEach(at => {
+          const op = document.createElement("option");
+          op.value = at.value;
+          op.textContent = `Acción: ${at.label}`;
+          if (evObj.action === at.value) op.selected = true;
+          actSel.appendChild(op);
+        });
+        actSel.addEventListener("change", () => {
+          evObj.action = actSel.value;
+          evObj.params = evObj.params || {};
+          pushHistory();
+          renderInspector();
+        });
+        card.appendChild(actSel);
+
+        evObj.params = evObj.params || {};
+
+        if (evObj.action === "show_message") {
+          const mInp = document.createElement("input");
+          mInp.type = "text";
+          mInp.placeholder = "Mensaje a mostrar...";
+          mInp.value = evObj.params.message || "";
+          mInp.addEventListener("change", () => { evObj.params.message = mInp.value; pushHistory(); });
+          card.appendChild(mInp);
+        } else if (evObj.action === "open_modal" || evObj.action === "close_modal" || evObj.action === "toggle_visibility" || evObj.action === "toggle_enabled") {
+          const tSel = makeElementTargetSelect(allElements, evObj.params.targetId);
+          tSel.addEventListener("change", () => { evObj.params.targetId = tSel.value; pushHistory(); });
+          card.appendChild(tSel);
+        } else if (evObj.action === "switch_tab") {
+          const tSel = makeElementTargetSelect(allElements, evObj.params.targetId);
+          const idxInp = document.createElement("input");
+          idxInp.type = "number";
+          idxInp.min = 0;
+          idxInp.placeholder = "Índice de pestaña (0, 1, 2...)";
+          idxInp.value = (evObj.params.tabIndex !== undefined) ? evObj.params.tabIndex : 0;
+          tSel.addEventListener("change", () => { evObj.params.targetId = tSel.value; pushHistory(); });
+          idxInp.addEventListener("change", () => { evObj.params.tabIndex = Number(idxInp.value) || 0; pushHistory(); });
+          card.appendChild(tSel);
+          card.appendChild(idxInp);
+        } else if (evObj.action === "set_text") {
+          const tSel = makeElementTargetSelect(allElements, evObj.params.targetId);
+          const txtInp = document.createElement("input");
+          txtInp.type = "text";
+          txtInp.placeholder = "Nuevo texto...";
+          txtInp.value = evObj.params.newText || "";
+          tSel.addEventListener("change", () => { evObj.params.targetId = tSel.value; pushHistory(); });
+          txtInp.addEventListener("change", () => { evObj.params.newText = txtInp.value; pushHistory(); });
+          card.appendChild(tSel);
+          card.appendChild(txtInp);
+        } else if (evObj.action === "math_op") {
+          const exprInp = document.createElement("input");
+          exprInp.type = "text";
+          exprInp.placeholder = "Fórmula ej: 10 + 25 o {val_a} * 2";
+          exprInp.value = evObj.params.expression || "10 + 20";
+          const tSel = makeElementTargetSelect(allElements, evObj.params.targetId);
+          exprInp.addEventListener("change", () => { evObj.params.expression = exprInp.value; pushHistory(); });
+          tSel.addEventListener("change", () => { evObj.params.targetId = tSel.value; pushHistory(); });
+          card.appendChild(exprInp);
+          card.appendChild(tSel);
+        } else if (evObj.action === "navigate_window") {
+          const wSel = document.createElement("select");
+          state.project.windows.forEach(w => {
+            const op = document.createElement("option");
+            op.value = w.id;
+            op.textContent = `Pantalla: ${w.title}`;
+            if (evObj.params.windowId === w.id) op.selected = true;
+            wSel.appendChild(op);
+          });
+          wSel.addEventListener("change", () => { evObj.params.windowId = wSel.value; pushHistory(); });
+          card.appendChild(wSel);
+        }
+
+        body.appendChild(card);
+      });
+
+      sec.appendChild(body);
+      container.appendChild(sec);
+    }
+
+    function makeElementTargetSelect(elements, selectedId) {
+      const sel = document.createElement("select");
+      sel.style.width = "100%";
+      const blank = document.createElement("option");
+      blank.value = "";
+      blank.textContent = "-- Seleccionar componente destino --";
+      sel.appendChild(blank);
+      elements.forEach(el => {
+        const op = document.createElement("option");
+        op.value = el.id;
+        op.textContent = `${el.name} (${el.id})`;
+        if (el.id === selectedId) op.selected = true;
+        sel.appendChild(op);
+      });
+      return sel;
+    }
+
+    function makeTextPropRow(label, value, onChange) {
+      const row = document.createElement("div");
+      row.className = "prop-row";
+      row.innerHTML = `<span class="prop-lbl">${escapeHtml(label)}</span>`;
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = value;
+      inp.addEventListener("change", () => onChange(inp.value));
+      row.appendChild(inp);
+      return row;
+    }
+
+    function makeColorPropRow(label, value, onChange) {
+      const row = document.createElement("div");
+      row.className = "prop-row";
+      row.innerHTML = `<span class="prop-lbl">${escapeHtml(label)}</span>`;
+      const wrap = document.createElement("div");
+      wrap.className = "color-row";
+
+      const picker = document.createElement("input");
+      picker.type = "color";
+      picker.value = /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#ffffff";
+
+      const txt = document.createElement("input");
+      txt.type = "text";
+      txt.style.flex = "1";
+      txt.value = value;
+
+      picker.addEventListener("input", () => {
+        txt.value = picker.value;
+        onChange(picker.value);
+      });
+      txt.addEventListener("change", () => {
+        if (/^#[0-9a-fA-F]{6}$/.test(txt.value)) picker.value = txt.value;
+        onChange(txt.value);
+      });
+
+      wrap.appendChild(picker);
+      wrap.appendChild(txt);
+      row.appendChild(wrap);
+      return row;
+    }
+
+    function makeToggleBtn(text, active, onClick) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "style-toggle-btn" + (active ? " active" : "");
+      btn.textContent = text;
+      btn.addEventListener("click", onClick);
+      return btn;
+    }
+
+    /* =====================================================================
+       L. INTERACTIVE PREVIEW ENGINE & RUNTIME ACTION EXECUTION
+       ===================================================================== */
+    function enterPreviewMode() {
+      state.previewWindowId = state.project.activeWindowId;
+      document.getElementById("preview-overlay").classList.add("active");
+      renderPreviewStage();
+    }
+
+    function exitPreviewMode() {
+      document.getElementById("preview-overlay").classList.remove("active");
+      state.previewWindowId = null;
+    }
+
+    function renderPreviewStage() {
+      const win = state.project.windows.find(w => w.id === state.previewWindowId) || getActiveWindow();
+      if (!win) return;
+      state.previewWindowId = win.id;
+
+      document.getElementById("preview-win-label").textContent = `Ventana activa: ${win.title} (${win.width}×${win.height})`;
+
+      const switcher = document.getElementById("preview-window-switcher");
+      switcher.innerHTML = "";
+      state.project.windows.forEach(w => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tb-btn" + (w.id === win.id ? " primary" : "");
+        b.textContent = w.title;
+        b.addEventListener("click", () => {
+          state.previewWindowId = w.id;
+          renderPreviewStage();
+        });
+        switcher.appendChild(b);
+      });
+
+      const stage = document.getElementById("preview-stage");
+      stage.style.width = `${win.width}px`;
+      stage.style.height = `${win.height}px`;
+      stage.innerHTML = "";
+
+      const domRegistry = new Map();
+
+      win.elements.forEach((comp, idx) => {
+        const elDiv = document.createElement("div");
+        elDiv.id = `rt_${comp.id}`;
+        elDiv.style.position = "absolute";
+        elDiv.style.zIndex = String(idx + 1);
+        elDiv.style.display = "flex";
+        elDiv.style.alignItems = "center";
+        elDiv.style.justifyContent = "center";
+        applyComponentCssToDom(elDiv, comp);
+
+        const inner = buildComponentInnerDom(comp, true);
+        elDiv.appendChild(inner);
+        domRegistry.set(comp.id, { comp, elDiv, inner });
+
+        // Bind configured events
+        (comp.events || []).forEach(evCfg => {
+          const targetEventNode = inner.querySelector("input, select, textarea, button") || elDiv;
+          targetEventNode.addEventListener(evCfg.event, () => {
+            executeRuntimeAction(evCfg, win, domRegistry);
+          });
+        });
+
+        stage.appendChild(elDiv);
+      });
+    }
+
+    function executeRuntimeAction(evCfg, win, domRegistry) {
+      const params = evCfg.params || {};
+      const act = evCfg.action;
+
+      if (act === "show_message") {
+        showToast(params.message || "Mensaje del evento");
+      } else if (act === "toggle_visibility") {
+        const entry = domRegistry.get(params.targetId);
+        if (entry) {
+          const isHidden = entry.elDiv.style.display === "none";
+          entry.elDiv.style.display = isHidden ? "flex" : "none";
+        }
+      } else if (act === "toggle_enabled") {
+        const entry = domRegistry.get(params.targetId);
+        if (entry) {
+          const ctrl = entry.inner.querySelector("input, select, textarea, button");
+          if (ctrl) ctrl.disabled = !ctrl.disabled;
+        }
+      } else if (act === "set_text") {
+        const entry = domRegistry.get(params.targetId);
+        if (entry) {
+          const ctrl = entry.inner.querySelector("input, textarea");
+          if (ctrl) ctrl.value = params.newText ?? "";
+          else {
+            const txtSpan = entry.inner.querySelector("div, span");
+            if (txtSpan) txtSpan.textContent = params.newText ?? "";
+          }
+        }
+      } else if (act === "clear_fields") {
+        domRegistry.forEach(({ inner }) => {
+          inner.querySelectorAll("input[type='text'], input[type='password'], input[type='number'], textarea").forEach(inp => {
+            inp.value = "";
+          });
+        });
+        showToast("Campos limpiados");
+      } else if (act === "switch_tab") {
+        const entry = domRegistry.get(params.targetId);
+        if (entry) {
+          entry.comp.props.activeTab = Number(params.tabIndex) || 0;
+          renderPreviewStage();
+        }
+      } else if (act === "open_modal" || act === "close_modal") {
+        const entry = domRegistry.get(params.targetId);
+        if (entry) {
+          entry.elDiv.style.display = act === "open_modal" ? "flex" : "none";
+        }
+      } else if (act === "navigate_window") {
+        if (params.windowId) {
+          state.previewWindowId = params.windowId;
+          renderPreviewStage();
+        }
+      } else if (act === "math_op") {
+        let expr = String(params.expression || "0");
+        // Replace {id} tokens with live input values
+        domRegistry.forEach(({ inner }, id) => {
+          const ctrl = inner.querySelector("input, textarea");
+          const rawVal = ctrl ? ctrl.value : "0";
+          const safeNum = Number.isNaN(Number(rawVal)) ? 0 : Number(rawVal);
+          expr = expr.replace(new RegExp(`\\{${id}\\}`, "g"), String(safeNum));
+        });
+        try {
+          const fn = new Function(`"use strict"; return (${expr});`);
+          const result = fn();
+          const targetEntry = domRegistry.get(params.targetId);
+          if (targetEntry) {
+            const txtEl = targetEntry.inner.querySelector("div, span");
+            if (txtEl) txtEl.textContent = String(result);
+          }
+          showToast(`Resultado: ${result}`);
+        } catch (err) {
+          showToast("Error en expresión matemática", true);
+        }
+      }
+    }
+
+    /* =====================================================================
+       M. CODE GENERATOR & EXPORTER (HTML, CSS & STANDALONE APP)
+       ===================================================================== */
+    function generateProjectCss() {
+      const lines = [
+        "/* Estilos generados por WEB GUI DESIGNER */",
+        "body { margin: 0; font-family: 'Segoe UI', sans-serif; background: #eef2f6; color: #111827; }",
+        ".gui-window { position: relative; margin: 20px auto; background: #ffffff; box-shadow: 0 12px 32px rgba(15,23,42,0.16); border-radius: 6px; overflow: hidden; }"
+      ];
+
+      state.project.windows.forEach(win => {
+        win.elements.forEach(el => {
+          lines.push(`#${cssSafeId(el.id)} {`);
+          lines.push(`  position: absolute; left: ${el.x}px; top: ${el.y}px; width: ${el.w}px; height: ${el.h}px;`);
+          lines.push(`  display: ${el.visible ? "flex" : "none"}; align-items: center; justify-content: ${el.style.align === "center" ? "center" : (el.style.align === "right" ? "flex-end" : "flex-start")};`);
+          lines.push(`  background-color: ${el.style.bgColor}; color: ${el.style.textColor};`);
+          lines.push(`  font-family: ${el.style.fontFamily}; font-size: ${el.style.fontSize}px;`);
+          lines.push(`  font-weight: ${el.style.bold ? "700" : "400"}; font-style: ${el.style.italic ? "italic" : "normal"}; text-align: ${el.style.align};`);
+          lines.push(`  border: ${el.style.borderWidth}px ${el.style.borderStyle} ${el.style.borderColor}; border-radius: ${el.style.borderRadius}px;`);
+          lines.push(`  margin: ${el.style.margin || "0px"}; padding: ${el.style.padding || "0px"}; box-sizing: border-box;`);
+          lines.push("}");
+        });
+      });
+
+      return lines.join("\n");
+    }
+
+    function generateProjectHtml() {
+      const parts = [];
+      state.project.windows.forEach((win, wIdx) => {
+        parts.push(`<section id="${cssSafeId(win.id)}" class="gui-window" data-title="${escapeAttr(win.title)}" style="width:${win.width}px;height:${win.height}px;display:${wIdx === 0 ? "block" : "none"};">`);
+        win.elements.forEach(el => {
+          const sid = cssSafeId(el.id);
+          if (el.type === "button") {
+            parts.push(`  <button id="${sid}" type="button" ${!el.enabled ? "disabled" : ""}>${escapeHtml(el.text)}</button>`);
+          } else if (el.type === "input" || el.type === "password") {
+            const itype = el.type === "password" ? "password" : "text";
+            parts.push(`  <input id="${sid}" type="${itype}" value="${escapeAttr(el.text)}" placeholder="${escapeAttr(el.props.placeholder || "")}" ${!el.enabled ? "disabled" : ""} />`);
+          } else if (el.type === "textarea") {
+            parts.push(`  <textarea id="${sid}" ${!el.enabled ? "disabled" : ""}>${escapeHtml(el.text)}</textarea>`);
+          } else if (el.type === "select") {
+            const opts = String(el.props.options || el.text || "").split(",").map(s => s.trim()).filter(Boolean);
+            parts.push(`  <select id="${sid}" ${!el.enabled ? "disabled" : ""}>`);
+            opts.forEach(o => parts.push(`    <option value="${escapeAttr(o)}">${escapeHtml(o)}</option>`));
+            parts.push(`  </select>`);
+          } else {
+            parts.push(`  <div id="${sid}">${escapeHtml(el.text)}</div>`);
+          }
+        });
+        parts.push(`</section>`);
+      });
+      return parts.join("\n");
+    }
+
+    function generateStandaloneAppHtml() {
+      const htmlBody = generateProjectHtml();
+      const cssCode = generateProjectCss();
+      const projectJson = JSON.stringify(state.project);
+
+      return `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(state.project.name || "Aplicación Exportada")}</title>
+  <style>
+${cssCode}
+  </style>
+</head>
+<body>
+  <div id="app-root">
+${htmlBody}
+  </div>
+  <script>
+  (function() {
+    const PROJECT = ${projectJson};
+    function runAction(evCfg) {
+      const p = evCfg.params || {};
+      if (evCfg.action === "show_message") alert(p.message || "");
+      else if (evCfg.action === "toggle_visibility") {
+        const t = document.getElementById(p.targetId);
+        if (t) t.style.display = (t.style.display === "none") ? "flex" : "none";
+      } else if (evCfg.action === "toggle_enabled") {
+        const t = document.getElementById(p.targetId);
+        if (t) t.disabled = !t.disabled;
+      } else if (evCfg.action === "set_text") {
+        const t = document.getElementById(p.targetId);
+        if (t) { if ("value" in t) t.value = p.newText || ""; else t.textContent = p.newText || ""; }
+      } else if (evCfg.action === "clear_fields") {
+        document.querySelectorAll("input, textarea").forEach(i => i.value = "");
+      } else if (evCfg.action === "navigate_window") {
+        document.querySelectorAll(".gui-window").forEach(w => w.style.display = "none");
+        const targetWin = document.getElementById(p.windowId);
+        if (targetWin) targetWin.style.display = "block";
+      } else if (evCfg.action === "math_op") {
+        let expr = String(p.expression || "0");
+        PROJECT.windows.forEach(w => w.elements.forEach(el => {
+          const dom = document.getElementById(el.id);
+          const v = dom && "value" in dom ? Number(dom.value) || 0 : 0;
+          expr = expr.replace(new RegExp("\\\\{" + el.id + "\\\\}", "g"), String(v));
+        }));
+        const res = Function('"use strict"; return (' + expr + ');')();
+        const target = document.getElementById(p.targetId);
+        if (target) target.textContent = String(res);
+      }
+    }
+    PROJECT.windows.forEach(w => w.elements.forEach(el => {
+      const dom = document.getElementById(el.id);
+      if (!dom) return;
+      (el.events || []).forEach(evCfg => {
+        dom.addEventListener(evCfg.event, () => runAction(evCfg));
+      });
+    }));
+  })();
+  <\/script>
+</body>
+</html>`;
+    }
+
+    let currentCodeMode = "app";
+    function openCodeModal(mode = "app") {
+      currentCodeMode = mode;
+      const area = document.getElementById("code-output-area");
+      const title = document.getElementById("code-modal-title");
+      if (mode === "html") {
+        title.textContent = "Código HTML Generado";
+        area.value = generateProjectHtml();
+      } else if (mode === "css") {
+        title.textContent = "Código CSS Generado";
+        area.value = generateProjectCss();
+      } else {
+        title.textContent = "Proyecto Completo Autónomo (HTML + CSS + JS)";
+        area.value = generateStandaloneAppHtml();
+      }
+      openModal("modal-code");
+    }
+
+    function downloadFile(filename, content, mime = "text/plain;charset=utf-8") {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    /* =====================================================================
+       N. PROJECT FILE SAVE / OPEN / DUPLICATE & TEMPLATES MODAL
+       ===================================================================== */
+    function saveProjectJson(customName) {
+      const projName = customName || state.project.name || "proyecto_gui";
+      const safeFile = projName.toLowerCase().replace(/[^a-z0-9_-]+/g, "_") + ".json";
+      downloadFile(safeFile, JSON.stringify(state.project, null, 2), "application/json");
+      autoSaveLocalStorage();
+      showToast(`Proyecto guardado: ${safeFile}`);
+      setStatus(`Guardado "${projName}"`);
+    }
+
+    function handleOpenJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result));
+          if (!parsed || !Array.isArray(parsed.windows) || parsed.windows.length === 0) {
+            throw new Error("Formato de proyecto JSON inválido.");
+          }
+          state.project = parsed;
+          state.selectedIds = [];
+          pushHistory();
+          fullRender();
+          showToast(`Proyecto cargado: ${parsed.name || file.name}`);
+          setStatus(`Cargado "${parsed.name || file.name}"`);
+        } catch (err) {
+          showToast(`Error al importar JSON: ${err.message}`, true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderTemplatesModal() {
+      const grid = document.getElementById("templates-grid");
+      grid.innerHTML = "";
+      TEMPLATES.forEach(tpl => {
+        const card = document.createElement("div");
+        card.className = "template-card";
+        card.innerHTML = `
+          <div>
+            <div class="template-title">${escapeHtml(tpl.name)}</div>
+            <div class="template-desc">${escapeHtml(tpl.desc)}</div>
+          </div>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-small-primary";
+        btn.textContent = "Usar plantilla";
+        btn.addEventListener("click", () => {
+          state.project = JSON.parse(JSON.stringify(tpl.project));
+          state.selectedIds = [];
+          pushHistory();
+          closeModal("modal-templates");
+          fullRender();
+          showToast(`Plantilla cargada: ${tpl.name}`);
+          setStatus(`Plantilla activa: ${tpl.name}`);
+        });
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+    }
+
+    /* =====================================================================
+       O. RESIZABLE SPLITTERS, THEME TOGGLE & KEYBOARD SHORTCUTS
+       ===================================================================== */
+    function initResizers() {
+      const leftPanel = document.getElementById("left-panel");
+      const rightPanel = document.getElementById("right-panel");
+      const resLeft = document.getElementById("resizer-left");
+      const resRight = document.getElementById("resizer-right");
+
+      resLeft.addEventListener("mousedown", ev => {
+        ev.preventDefault();
+        resLeft.classList.add("dragging");
+        const startX = ev.clientX;
+        const startW = leftPanel.getBoundingClientRect().width;
+
+        function onMove(mEv) {
+          const nw = Math.max(210, Math.min(440, startW + (mEv.clientX - startX)));
+          leftPanel.style.width = `${nw}px`;
+        }
+        function onUp() {
+          resLeft.classList.remove("dragging");
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+        }
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+
+      resRight.addEventListener("mousedown", ev => {
+        ev.preventDefault();
+        resRight.classList.add("dragging");
+        const startX = ev.clientX;
+        const startW = rightPanel.getBoundingClientRect().width;
+
+        function onMove(mEv) {
+          const nw = Math.max(245, Math.min(480, startW - (mEv.clientX - startX)));
+          rightPanel.style.width = `${nw}px`;
+        }
+        function onUp() {
+          resRight.classList.remove("dragging");
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+        }
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("theme-label").textContent = theme === "dark" ? "Claro" : "Oscuro";
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+
+    function initKeyboardShortcuts() {
+      window.addEventListener("keydown", ev => {
+        const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+        const isTyping = tag === "input" || tag === "textarea" || tag === "select";
+
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) {
+          ev.preventDefault();
+          undo();
+          return;
+        }
+        if (((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "y") || ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && ev.key.toLowerCase() === "z")) {
+          ev.preventDefault();
+          redo();
+          return;
+        }
+
+        if (isTyping) return;
+
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "c") {
+          ev.preventDefault();
+          copySelected();
+        } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "v") {
+          ev.preventDefault();
+          pasteClipboard();
+        } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "d") {
+          ev.preventDefault();
+          duplicateSelected();
+        } else if (ev.key === "Delete" || ev.key === "Backspace") {
+          ev.preventDefault();
+          deleteSelected();
+        } else if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(ev.key)) {
+          const sel = getSelectedElements().filter(e => !e.locked);
+          if (!sel.length) return;
+          ev.preventDefault();
+          const step = ev.shiftKey ? 10 : 1;
+          sel.forEach(el => {
+            if (ev.key === "ArrowLeft") el.x = Math.max(0, el.x - step);
+            if (ev.key === "ArrowRight") el.x = el.x + step;
+            if (ev.key === "ArrowUp") el.y = Math.max(0, el.y - step);
+            if (ev.key === "ArrowDown") el.y = el.y + step;
+          });
+          pushHistory();
+          renderCanvas();
+          renderInspector();
+        }
+      });
+    }
+
+    /* =====================================================================
+       P. BIND ALL TOOLBAR, PANEL & MODAL EVENTS
+       ===================================================================== */
+    function bindEvents() {
+      // Top toolbar
+      document.getElementById("btn-new").addEventListener("click", () => {
+        openPromptModal("Nuevo proyecto", "Nombre del nuevo proyecto:", "Nuevo Proyecto", name => {
+          state.project = createBlankProject((name && name.trim()) || "Nuevo Proyecto");
+          state.selectedIds = [];
+          state.history = [JSON.stringify(state.project)];
+          state.historyIndex = 0;
+          updateUndoRedoButtons();
+          autoSaveLocalStorage();
+          fullRender();
+          showToast("Nuevo proyecto creado");
+        });
+      });
+
+      document.getElementById("btn-open").addEventListener("click", () => {
+        document.getElementById("file-open-json").click();
+      });
+
+      document.getElementById("file-open-json").addEventListener("change", ev => {
+        if (ev.target.files && ev.target.files[0]) {
+          handleOpenJsonFile(ev.target.files[0]);
+          ev.target.value = "";
+        }
+      });
+
+      document.getElementById("btn-save").addEventListener("click", () => saveProjectJson());
+
+      document.getElementById("btn-save-as").addEventListener("click", () => {
+        openPromptModal("Guardar como / Duplicar proyecto", "Nuevo nombre del proyecto:", `${state.project.name} (Copia)`, newName => {
+          if (newName && newName.trim()) {
+            state.project.name = newName.trim();
+            pushHistory();
+            saveProjectJson(state.project.name);
+            setStatus(`Proyecto duplicado como "${state.project.name}"`);
+          }
+        });
+      });
+
+      document.getElementById("btn-templates").addEventListener("click", () => {
+        renderTemplatesModal();
+        openModal("modal-templates");
+      });
+
+      document.getElementById("btn-undo").addEventListener("click", undo);
+      document.getElementById("btn-redo").addEventListener("click", redo);
+      document.getElementById("btn-copy").addEventListener("click", copySelected);
+      document.getElementById("btn-paste").addEventListener("click", pasteClipboard);
+      document.getElementById("btn-delete").addEventListener("click", deleteSelected);
+      document.getElementById("btn-dup").addEventListener("click", duplicateSelected);
+
+      document.getElementById("btn-copy-style").addEventListener("click", () => {
+        const sel = getSelectedElements();
+        if (!sel.length) return;
+        state.styleClipboard = JSON.parse(JSON.stringify(sel[sel.length - 1].style));
+        showToast("Estilo copiado");
+      });
+
+      document.getElementById("btn-paste-style").addEventListener("click", () => {
+        if (!state.styleClipboard) return;
+        const sel = getSelectedElements().filter(e => !e.locked);
+        if (!sel.length) return;
+        sel.forEach(el => {
+          el.style = JSON.parse(JSON.stringify(state.styleClipboard));
+        });
+        pushHistory();
+        fullRender();
+        showToast("Estilo aplicado");
+      });
+
+      document.getElementById("btn-preview").addEventListener("click", enterPreviewMode);
+      document.getElementById("btn-exit-preview").addEventListener("click", exitPreviewMode);
+
+      document.getElementById("btn-export-html").addEventListener("click", () => {
+        downloadFile("interfaz.html", generateProjectHtml(), "text/html;charset=utf-8");
+        showToast("Exportado interfaz.html");
+      });
+
+      document.getElementById("btn-export-css").addEventListener("click", () => {
+        downloadFile("estilos.css", generateProjectCss(), "text/css;charset=utf-8");
+        showToast("Exportado estilos.css");
+      });
+
+      document.getElementById("btn-export-app").addEventListener("click", () => {
+        downloadFile("aplicacion_completa.html", generateStandaloneAppHtml(), "text/html;charset=utf-8");
+        showToast("Exportado aplicacion_completa.html");
+      });
+
+      document.getElementById("btn-code-viewer").addEventListener("click", () => openCodeModal("app"));
+      document.getElementById("btn-code-tab-html").addEventListener("click", () => openCodeModal("html"));
+      document.getElementById("btn-code-tab-css").addEventListener("click", () => openCodeModal("css"));
+      document.getElementById("btn-code-tab-app").addEventListener("click", () => openCodeModal("app"));
+
+      document.getElementById("btn-copy-code").addEventListener("click", () => {
+        const area = document.getElementById("code-output-area");
+        area.select();
+        document.execCommand("copy");
+        showToast("Código copiado al portapapeles");
+      });
+
+      document.getElementById("btn-download-code").addEventListener("click", () => {
+        const content = document.getElementById("code-output-area").value;
+        const fname = currentCodeMode === "html" ? "interfaz.html" : (currentCodeMode === "css" ? "estilos.css" : "aplicacion_completa.html");
+        downloadFile(fname, content, "text/plain;charset=utf-8");
+        showToast(`Descargado ${fname}`);
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "light";
+        applyTheme(cur === "light" ? "dark" : "light");
+      });
+
+      document.getElementById("btn-help").addEventListener("click", () => openModal("modal-help"));
+
+      // Left panel tabs & search
+      document.getElementById("tab-components").addEventListener("click", () => {
+        state.activeLeftTab = "components";
+        document.getElementById("tab-components").classList.add("active");
+        document.getElementById("tab-hierarchy").classList.remove("active");
+        document.getElementById("components-view").style.display = "flex";
+        document.getElementById("hierarchy-view").classList.remove("active");
+      });
+
+      document.getElementById("tab-hierarchy").addEventListener("click", () => {
+        state.activeLeftTab = "hierarchy";
+        document.getElementById("tab-hierarchy").classList.add("active");
+        document.getElementById("tab-components").classList.remove("active");
+        document.getElementById("components-view").style.display = "none";
+        document.getElementById("hierarchy-view").classList.add("active");
+        renderLayersList();
+      });
+
+      document.getElementById("comp-search").addEventListener("input", ev => {
+        renderComponentLibrary(ev.target.value);
+      });
+
+      // Layer actions
+      document.getElementById("layer-up").addEventListener("click", () => moveLayer("up"));
+      document.getElementById("layer-down").addEventListener("click", () => moveLayer("down"));
+      document.getElementById("layer-lock").addEventListener("click", () => {
+        const sel = getSelectedElements();
+        if (!sel.length) return;
+        const nextLock = !sel[0].locked;
+        sel.forEach(e => { e.locked = nextLock; });
+        pushHistory();
+        fullRender();
+      });
+      document.getElementById("layer-vis").addEventListener("click", () => {
+        const sel = getSelectedElements();
+        if (!sel.length) return;
+        const nextVis = !sel[0].visible;
+        sel.forEach(e => { e.visible = nextVis; });
+        pushHistory();
+        fullRender();
+      });
+
+      // Canvas toolbar controls
+      document.getElementById("win-w-input").addEventListener("change", ev => {
+        const win = getActiveWindow();
+        if (!win) return;
+        win.width = Math.max(240, Math.min(2400, Number(ev.target.value) || 820));
+        pushHistory();
+        renderCanvas();
+      });
+
+      document.getElementById("win-h-input").addEventListener("change", ev => {
+        const win = getActiveWindow();
+        if (!win) return;
+        win.height = Math.max(200, Math.min(2000, Number(ev.target.value) || 520));
+        pushHistory();
+        renderCanvas();
+      });
+
+      const setViewportSize = (w, h) => {
+        const win = getActiveWindow();
+        if (!win) return;
+        win.width = w;
+        win.height = h;
+        pushHistory();
+        renderCanvas();
+      };
+
+      document.getElementById("vp-desktop").addEventListener("click", () => setViewportSize(1024, 640));
+      document.getElementById("vp-tablet").addEventListener("click", () => setViewportSize(768, 900));
+      document.getElementById("vp-mobile").addEventListener("click", () => setViewportSize(390, 760));
+
+      document.getElementById("toggle-grid").addEventListener("click", ev => {
+        state.showGrid = !state.showGrid;
+        ev.currentTarget.classList.toggle("active-toggle", state.showGrid);
+        renderCanvas();
+      });
+
+      document.getElementById("toggle-snap").addEventListener("click", ev => {
+        state.snapToGrid = !state.snapToGrid;
+        ev.currentTarget.classList.toggle("active-toggle", state.snapToGrid);
+      });
+
+      document.getElementById("zoom-in").addEventListener("click", () => {
+        state.zoom = Math.min(2, Number((state.zoom + 0.1).toFixed(2)));
+        renderCanvas();
+      });
+      document.getElementById("zoom-out").addEventListener("click", () => {
+        state.zoom = Math.max(0.4, Number((state.zoom - 0.1).toFixed(2)));
+        renderCanvas();
+      });
+      document.getElementById("zoom-reset").addEventListener("click", () => {
+        state.zoom = 1;
+        renderCanvas();
+      });
+
+      document.getElementById("align-left").addEventListener("click", () => alignSelection("left"));
+      document.getElementById("align-center").addEventListener("click", () => alignSelection("center"));
+      document.getElementById("align-right").addEventListener("click", () => alignSelection("right"));
+      document.getElementById("align-top").addEventListener("click", () => alignSelection("top"));
+      document.getElementById("align-middle").addEventListener("click", () => alignSelection("middle"));
+      document.getElementById("align-bottom").addEventListener("click", () => alignSelection("bottom"));
+      document.getElementById("dist-h").addEventListener("click", () => distributeSelection("h"));
+      document.getElementById("dist-v").addEventListener("click", () => distributeSelection("v"));
+
+      // Right inspector tabs
+      document.getElementById("tab-props").addEventListener("click", () => {
+        state.activeRightTab = "props";
+        document.getElementById("tab-props").classList.add("active");
+        document.getElementById("tab-events").classList.remove("active");
+        renderInspector();
+      });
+
+      document.getElementById("tab-events").addEventListener("click", () => {
+        state.activeRightTab = "events";
+        document.getElementById("tab-events").classList.add("active");
+        document.getElementById("tab-props").classList.remove("active");
+        renderInspector();
+      });
+
+      // Modal close buttons & backdrop click
+      document.querySelectorAll("[data-close-modal]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close-modal")));
+      });
+
+      document.querySelectorAll(".modal-backdrop").forEach(bd => {
+        bd.addEventListener("click", ev => {
+          if (ev.target === bd) bd.classList.remove("open");
+        });
+      });
+
+      // Prompt confirm
+      document.getElementById("prompt-confirm-btn").addEventListener("click", () => {
+        const val = document.getElementById("prompt-input").value;
+        closeModal("modal-prompt");
+        if (typeof promptCallback === "function") {
+          const cb = promptCallback;
+          promptCallback = null;
+          cb(val);
+        }
+      });
+
+      document.getElementById("prompt-input").addEventListener("keydown", ev => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          document.getElementById("prompt-confirm-btn").click();
+        }
+      });
+    }
+
+    /* =====================================================================
+       Q. ESCAPE HELPERS & APPLICATION BOOTSTRAP
+       ===================================================================== */
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    function cssSafeId(id) {
+      return String(id || "el").replace(/[^a-zA-Z0-9_-]/g, "_");
+    }
+
+    function fullRender() {
+      renderWindowTabs();
+      renderCanvas();
+      renderLayersList();
+      renderInspector();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === "dark" || savedTheme === "light") applyTheme(savedTheme);
+      } catch (_) {}
+
+      loadInitialProject();
+      renderComponentLibrary();
+      initCanvasInteractions();
+      initResizers();
+      initKeyboardShortcuts();
+      bindEvents();
+      fullRender();
+    });
+  })();
+  </script>
+</body>
+</html>
