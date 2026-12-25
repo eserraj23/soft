@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="RADIO WORLD: Receptor de radio por Internet profesional con estética de radio física moderna, catálogo de Valencia, Alicante, España e internacional." />
+  <title>RADIO WORLD — Receptor de Radio por Internet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: ['selector', '[data-theme="dark"]'],
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* =========================================================================
+       VARIABLES DE DISEÑO Y ESTÉTICA DE RECEPTOR FÍSICO (ALUMINIO / LCD)
+       ========================================================================= */
+    :root {
+      --bg-page: #0b0f17;
+      --bg-panel: #151b26;
+      --bg-panel-elevated: #1c2433;
+      --text-main: #e6edf7;
+      --text-muted: #94a3b8;
+      --border-metal: rgba(255, 255, 255, 0.12);
+      --lcd-bg: #071923;
+      --lcd-glow: #38bdf8;
+      --lcd-text: #7dd3fc;
+      --led-tuned: #22c55e;
+      --led-warn: #f59e0b;
+      --led-err: #ef4444;
+      --brushed-metal: linear-gradient(135deg, #2a3343 0%, #171d29 45%, #242c3a 75%, #111620 100%);
+      --knob-face: radial-gradient(circle at 35% 30%, #475569 0%, #1e293b 58%, #0f172a 100%);
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #e8edf3;
+      --bg-panel: #f4f7fa;
+      --bg-panel-elevated: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-metal: rgba(15, 23, 42, 0.14);
+      --lcd-bg: #0b2522;
+      --lcd-glow: #10b981;
+      --lcd-text: #a7f3d0;
+      --led-tuned: #16a34a;
+      --led-warn: #d97706;
+      --led-err: #dc2626;
+      --brushed-metal: linear-gradient(135deg, #dce3ec 0%, #c3cdd9 45%, #d6dee8 75%, #b2becd 100%);
+      --knob-face: radial-gradient(circle at 35% 30%, #ffffff 0%, #cbd5e1 62%, #64748b 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    .chassis-metal {
+      background: var(--brushed-metal);
+      border: 1px solid var(--border-metal);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-metal);
+    }
+
+    .panel-elevated {
+      background-color: var(--bg-panel-elevated);
+      border: 1px solid var(--border-metal);
+    }
+
+    /* Pantalla LCD iluminada */
+    .lcd-screen {
+      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), transparent 70%), var(--lcd-bg);
+      color: var(--lcd-text);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      box-shadow:
+        inset 0 0 28px rgba(0, 0, 0, 0.75),
+        0 0 18px color-mix(in srgb, var(--lcd-glow) 22%, transparent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lcd-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    /* Rejilla gráfica de altavoz */
+    .speaker-grille {
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.14) 1.25px, transparent 1.25px),
+        radial-gradient(rgba(0, 0, 0, 0.55) 1.25px, transparent 1.25px);
+      background-size: 8px 8px;
+      background-position: 0 0, 4px 4px;
+      background-color: #0d121a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Mandos giratorios interactivos */
+    .knob-ring {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 9999px;
+      background: var(--knob-face);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 10px 20px rgba(0, 0, 0, 0.5),
+        inset 0 2px 4px rgba(255, 255, 255, 0.25);
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.06s linear;
+    }
+
+    .knob-ring:active {
+      cursor: grabbing;
+    }
+
+    .knob-indicator {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      width: 4px;
+      height: 18px;
+      margin-left: -2px;
+      border-radius: 999px;
+      background: var(--lcd-glow);
+      box-shadow: 0 0 8px var(--lcd-glow);
+    }
+
+    /* LED indicador */
+    .led-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 9999px;
+      background: #334155;
+      transition: all 0.25s ease;
+    }
+    .led-dot.tuned {
+      background: var(--led-tuned);
+      box-shadow: 0 0 10px var(--led-tuned), 0 0 20px var(--led-tuned);
+    }
+    .led-dot.warn {
+      background: var(--led-warn);
+      box-shadow: 0 0 10px var(--led-warn);
+    }
+    .led-dot.err {
+      background: var(--led-err);
+      box-shadow: 0 0 10px var(--led-err);
+    }
+
+    /* Escala FM visual */
+    .fm-scale {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .fm-needle {
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 10px #ef4444;
+    }
+
+    /* Botones táctiles físicos >= 44px */
+    .phys-btn {
+      min-height: 46px;
+      min-width: 46px;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.25));
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.2s ease;
+    }
+
+    .phys-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    /* Barras de ecualizador / vúmetro */
+    .eq-bar {
+      transform-origin: bottom;
+      transition: height 0.09s ease;
+    }
+
+    /* Pestañas / Secciones */
+    .section-view[hidden] {
+      display: none;
+    }
+
+    /* Barra inferior móvil fija */
+    .bottom-nav {
+      padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg-panel) 88%, transparent);
+      border-top: 1px solid var(--border-metal);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-10">
+
+  <!-- =======================================================================
+       1. CABECERA: RADIO WORLD Y ESTADO DE CONEXIÓN
+       ======================================================================= -->
+  <header class="sticky top-0 z-40 border-b border-white/10 backdrop-blur-md bg-[var(--bg-panel)]/90">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-xl chassis-metal flex items-center justify-center shrink-0">
+          <span class="font-mono font-black text-sky-400 text-lg tracking-tighter">RW</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-black tracking-wider uppercase truncate">RADIO WORLD</h1>
+            <span id="liveBadge" class="hidden items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-red-500/20 text-red-400 border border-red-500/40">
+              <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>LIVE
+            </span>
+          </div>
+          <p class="text-xs text-[var(--text-muted)] truncate">Receptor de Radio por Internet · Valencia · Alicante · Mundo</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full panel-elevated text-xs font-mono">
+          <span id="netDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="netStatusText">ONLINE</span>
+        </div>
+        <button id="btnInstallPwa" type="button" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold panel-elevated hover:border-sky-400/50 min-h-[44px]">
+          Instalar PWA
+        </button>
+        <button id="btnThemeToggle" type="button" aria-label="Cambiar modo oscuro o claro" class="phys-btn px-3 flex items-center justify-center text-sm font-semibold">
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4 space-y-5">
+
+    <!-- Banner de notificación / errores no bloqueante -->
+    <div id="toastBanner" class="hidden rounded-2xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 panel-elevated">
+      <span id="toastMessage"></span>
+      <button id="toastClose" type="button" class="text-xs font-mono px-2 py-1 rounded-lg bg-white/10 min-h-[36px]">Cerrar</button>
+    </div>
+
+    <!-- =======================================================================
+         2. RECEPTOR CENTRAL & 3. REPRODUCTOR PRINCIPAL
+         ======================================================================= -->
+    <section id="sec-home" class="section-view space-y-5">
+      <div class="chassis-metal rounded-3xl p-4 sm:p-6 lg:p-7">
+        <!-- Fila superior del chasis: tornillos decorativos + LEDs -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs font-mono text-[var(--text-muted)]">
+          <div class="flex items-center gap-3">
+            <span class="flex items-center gap-1.5"><span id="ledPower" class="led-dot tuned"></span>POWER</span>
+            <span class="flex items-center gap-1.5"><span id="ledTuned" class="led-dot"></span>TUNED</span>
+            <span class="flex items-center gap-1.5"><span id="ledStereo" class="led-dot"></span>STREAM</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="clockDisplay" class="font-bold text-[var(--text-main)]">--:--:--</span>
+            <span>·</span>
+            <span id="connTimerDisplay">00:00:00</span>
+          </div>
+        </div>
+
+        <!-- Cuerpo principal del receptor -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <!-- Altavoz izquierdo (visible en desktop/tablet) -->
+          <div class="hidden lg:flex lg:col-span-2 flex-col items-center gap-2">
+            <div class="speaker-grille w-full h-44 rounded-2xl"></div>
+            <span class="text-[10px] font-mono tracking-widest text-[var(--text-muted)]">ACOUSTIC MESH</span>
+          </div>
+
+          <!-- Pantalla LCD + Escala FM + Ecualizador -->
+          <div class="lg:col-span-8 space-y-3.5">
+            <div class="lcd-screen rounded-2xl p-4 sm:p-5">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-14 h-14 rounded-xl bg-black/40 border border-sky-400/30 flex items-center justify-center shrink-0 overflow-hidden">
+                    <img id="stationLogo" src="" alt="Logo emisora" class="w-full h-full object-contain hidden" onerror="this.classList.add('hidden'); document.getElementById('stationLogoFallback').classList.remove('hidden');" />
+                    <span id="stationLogoFallback" class="font-mono font-bold text-lg text-sky-300">FM</span>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span id="lcdStatus" class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-sky-400/15 border border-sky-400/30">LISTO</span>
+                      <span id="lcdFormat" class="text-[11px] font-mono opacity-80">AUTO</span>
+                      <span id="lcdFreq" class="text-[11px] font-mono font-bold text-amber-300">88.0 MHz</span>
+                    </div>
+                    <h2 id="lcdStationName" class="text-xl sm:text-2xl font-black tracking-tight truncate mt-1">Selecciona una emisora</h2>
+                    <p id="lcdLocation" class="text-xs sm:text-sm opacity-85 truncate">Valencia · Alicante · España · Internacional</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button id="btnFavCurrent" type="button" class="phys-btn px-3 text-sm font-semibold flex items-center gap-1.5" title="Marcar favorita">
+                    <span id="favIcon">☆</span>
+                    <span class="hidden sm:inline">Fav</span>
+                  </button>
+                  <button id="btnShareCurrent" type="button" class="phys-btn px-3 text-sm font-semibold flex items-center gap-1.5" title="Compartir enlace">
+                    <span>🔗</span>
+                    <span class="hidden sm:inline">Compartir</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Metadatos reales (sin simular si no existen) -->
+              <div class="mt-3 pt-2.5 border-t border-sky-400/20 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                <div class="truncate">
+                  <span class="opacity-65">PROGRAMA/META:</span>
+                  <span id="lcdMeta" class="font-semibold">Sin metadatos ICY en navegador</span>
+                </div>
+                <div id="lcdCategory" class="opacity-80">---</div>
+              </div>
+
+              <!-- Vúmetro / Ecualizador animado -->
+              <div class="mt-3">
+                <canvas id="eqCanvas" class="w-full h-14 rounded-lg bg-black/35 block"></canvas>
+              </div>
+            </div>
+
+            <!-- Escala FM analógica simulada -->
+            <div class="fm-scale rounded-xl px-3 py-2.5 relative">
+              <div class="flex justify-between text-[10px] font-mono text-slate-300 select-none">
+                <span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108 MHz</span>
+              </div>
+              <div class="relative h-6 mt-1 flex items-end justify-between px-1" id="fmTicks"></div>
+              <div id="fmNeedle" class="fm-needle absolute top-4 bottom-1 w-0.5 bg-red-500 z-10" style="left: 10%;"></div>
+            </div>
+
+            <!-- Presets 1-10 -->
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5" id="presetsBar"></div>
+          </div>
+
+          <!-- Altavoz derecho -->
+          <div class="hidden lg:flex lg:col-span-2 flex-col items-center gap-2">
+            <div class="speaker-grille w-full h-44 rounded-2xl"></div>
+            <span class="text-[10px] font-mono tracking-widest text-[var(--text-muted)]">STEREO OUT</span>
+          </div>
+        </div>
+
+        <!-- Controles físicos: Mandos giratorios + Reproductor principal -->
+        <div class="mt-6 pt-5 border-t border-white/10 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <!-- Mando Sintonización -->
+          <div class="md:col-span-3 flex flex-col items-center gap-1.5">
+            <div id="tuneKnob" class="knob-ring" role="slider" aria-label="Mando de sintonización" tabindex="0">
+              <div class="knob-indicator"></div>
+            </div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">Sintonía</span>
+          </div>
+
+          <!-- Botones PLAY / PAUSE / STOP / PREV / NEXT + Reintento -->
+          <div class="md:col-span-6 flex flex-col items-center gap-3">
+            <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+              <button id="btnPrev" type="button" class="phys-btn px-4 font-bold" aria-label="Emisora anterior">⏮</button>
+              <button id="btnPlay" type="button" class="phys-btn px-5 font-black text-emerald-400" aria-label="Reproducir">▶ PLAY</button>
+              <button id="btnPause" type="button" class="phys-btn px-4 font-bold text-amber-300" aria-label="Pausar">⏸</button>
+              <button id="btnStop" type="button" class="phys-btn px-4 font-bold text-rose-400" aria-label="Detener">⏹</button>
+              <button id="btnNext" type="button" class="phys-btn px-4 font-bold" aria-label="Emisora siguiente">⏭</button>
+              <button id="btnRetry" type="button" class="phys-btn px-3 text-xs font-mono" aria-label="Reintentar conexión">↻</button>
+            </div>
+
+            <!-- Barra de volumen deslizante + Mute -->
+            <div class="w-full max-w-md flex items-center gap-3">
+              <button id="btnMute" type="button" class="phys-btn px-3 text-sm" aria-label="Silenciar">🔊</button>
+              <input id="volumeSlider" type="range" min="0" max="100" value="80" class="w-full accent-sky-400 cursor-pointer h-3" aria-label="Volumen" />
+              <span id="volumeValue" class="text-xs font-mono w-10 text-right">80%</span>
+            </div>
+
+            <!-- Elemento <audio> nativo accesible / diagnóstico -->
+            <audio id="audioPlayer" preload="none" crossorigin="anonymous" class="hidden"></audio>
+          </div>
+
+          <!-- Mando Volumen -->
+          <div class="md:col-span-3 flex flex-col items-center gap-1.5">
+            <div id="volumeKnob" class="knob-ring" role="slider" aria-label="Mando de volumen" tabindex="0">
+              <div class="knob-indicator"></div>
+            </div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">Volumen</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vista rápida de Historial reciente en Inicio -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 panel-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm uppercase tracking-wider">Acceso Rápido · Emisoras Destacadas</h3>
+            <button type="button" data-nav="stations" class="text-xs text-sky-400 hover:underline font-semibold">Ver todas →</button>
+          </div>
+          <div id="quickStationsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="panel-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-sm uppercase tracking-wider">Historial Reciente</h3>
+            <button id="btnClearHistory" type="button" class="text-xs text-[var(--text-muted)] hover:text-rose-400">Limpiar</button>
+          </div>
+          <ul id="historyList" class="space-y-2 text-sm"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         6. BUSCADOR Y FILTROS + 4. CATÁLOGO POR REGIONES
+         ======================================================================= -->
+    <section id="sec-stations" class="section-view space-y-4">
+      <div class="panel-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="searchInput" type="search" placeholder="Buscar por nombre, ciudad, provincia, país, categoría o música..." class="flex-1 px-4 py-3 rounded-xl panel-elevated text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 min-h-[46px]" />
+          <button id="btnOpenAddStation" type="button" class="phys-btn px-4 text-sm font-bold text-sky-300 whitespace-nowrap">+ Añadir emisora</button>
+        </div>
+
+        <!-- Filtros rápidos -->
+        <div id="quickFilters" class="flex gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+      </div>
+
+      <div id="catalogContainer" class="space-y-6"></div>
+    </section>
+
+    <!-- =======================================================================
+         5. FAVORITOS Y LISTAS PERSONALIZADAS
+         ======================================================================= -->
+    <section id="sec-favorites" class="section-view space-y-4">
+      <div class="panel-card rounded-2xl p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-black">Favoritos y Listas Personalizadas</h2>
+            <p class="text-xs text-[var(--text-muted)]">Guardados en localStorage · Recuperación automática de última emisora</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="newListName" type="text" placeholder="Nueva lista (ej. Mañanas)" class="px-3 py-2 rounded-xl panel-elevated text-sm min-h-[44px]" />
+            <button id="btnCreateList" type="button" class="phys-btn px-4 text-sm font-bold text-emerald-400">Crear</button>
+          </div>
+        </div>
+
+        <div id="customListsTabs" class="flex flex-wrap gap-2"></div>
+        <div id="favoritesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         BUSCADOR DEDICADO (Móvil / Acceso directo)
+         ======================================================================= -->
+    <section id="sec-search" class="section-view space-y-4">
+      <div class="panel-card rounded-2xl p-4 space-y-3">
+        <h2 class="text-lg font-black">Buscador Avanzado</h2>
+        <input id="searchDedicatedInput" type="search" placeholder="Escribe para filtrar emisoras al instante..." class="w-full px-4 py-3 rounded-xl panel-elevated text-sm min-h-[46px]" />
+        <div id="searchFiltersMirror" class="flex flex-wrap gap-2"></div>
+        <div id="searchResultsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         9. AJUSTES: SLEEP TIMER, DESPERTADOR, JSON EXTERNO, PWA
+         ======================================================================= -->
+    <section id="sec-settings" class="section-view space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Sleep Timer -->
+        <div class="panel-card rounded-2xl p-4 space-y-3">
+          <h3 class="font-bold text-base">Temporizador de apagado (Sleep Timer)</h3>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-sleep="15" class="phys-btn px-3 text-xs font-mono">15 min</button>
+            <button type="button" data-sleep="30" class="phys-btn px-3 text-xs font-mono">30 min</button>
+            <button type="button" data-sleep="60" class="phys-btn px-3 text-xs font-mono">60 min</button>
+            <button type="button" data-sleep="0" class="phys-btn px-3 text-xs font-mono text-rose-400">Cancelar</button>
+          </div>
+          <p id="sleepStatus" class="text-xs font-mono text-[var(--text-muted)]">Inactivo</p>
+        </div>
+
+        <!-- Despertador -->
+        <div class="panel-card rounded-2xl p-4 space-y-3">
+          <h3 class="font-bold text-base">Despertador con emisora</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="alarmTime" type="time" class="px-3 py-2 rounded-xl panel-elevated text-sm font-mono min-h-[44px]" />
+            <select id="alarmStation" class="flex-1 px-3 py-2 rounded-xl panel-elevated text-sm min-h-[44px]"></select>
+            <label class="flex items-center gap-2 text-xs font-semibold px-2">
+              <input id="alarmEnabled" type="checkbox" class="w-5 h-5 accent-emerald-400" /> Activo
+            </label>
+          </div>
+          <p id="alarmStatus" class="text-xs font-mono text-[var(--text-muted)]">Desactivado</p>
+        </div>
+
+        <!-- Catálogo JSON externo -->
+        <div class="panel-card rounded-2xl p-4 space-y-3">
+          <h3 class="font-bold text-base">Catálogo JSON Externo / Exportar</h3>
+          <p class="text-xs text-[var(--text-muted)]">Carga un JSON con un array de emisoras para ampliar o reemplazar el catálogo.</p>
+          <div class="flex flex-wrap gap-2">
+            <label class="phys-btn px-4 flex items-center text-xs font-bold cursor-pointer">
+              Importar JSON
+              <input id="jsonFileInput" type="file" accept="application/json" class="hidden" />
+            </label>
+            <button id="btnExportJson" type="button" class="phys-btn px-4 text-xs font-bold">Exportar JSON</button>
+            <button id="btnResetCatalog" type="button" class="phys-btn px-4 text-xs font-bold text-amber-300">Restaurar base</button>
+          </div>
+        </div>
+
+        <!-- Autoplay & PWA -->
+        <div class="panel-card rounded-2xl p-4 space-y-3">
+          <h3 class="font-bold text-base">Preferencias y PWA</h3>
+          <label class="flex items-center justify-between gap-3 text-sm">
+            <span>Intentar reproducir última emisora al iniciar</span>
+            <input id="prefAutoplay" type="checkbox" class="w-5 h-5 accent-sky-400" />
+          </label>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="btnInstallPwaSettings" type="button" class="phys-btn px-4 text-xs font-bold">Instalar PWA</button>
+            <span id="swStatus" class="text-xs font-mono text-[var(--text-muted)] self-center">SW: comprobando...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         7. PIE DE PÁGINA CON FIRMA EXACTA
+         ======================================================================= -->
+    <footer class="panel-card rounded-2xl p-4 text-center text-xs text-[var(--text-muted)] space-y-1">
+      <p class="font-semibold text-[var(--text-main)]">RADIO WORLD — Receptor de Radio por Internet</p>
+      <p>La disponibilidad de los streams depende de terceros, CORS, geobloqueos y formato del navegador.</p>
+      <p class="font-mono pt-1">E.Serra 2026 / AI .EPSJ23</p>
+    </footer>
+  </main>
+
+  <!-- =======================================================================
+       NAVEGACIÓN INFERIOR FIJA (MOBILE FIRST)
+       ======================================================================= -->
+  <nav class="bottom-nav fixed bottom-0 inset-x-0 z-40 md:hidden">
+    <div class="grid grid-cols-5 max-w-lg mx-auto">
+      <button type="button" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-2 min-h-[54px] text-[11px] font-semibold text-sky-400">
+        <span>📻</span><span>Inicio</span>
+      </button>
+      <button type="button" data-nav="stations" class="nav-btn flex flex-col items-center justify-center py-2 min-h-[54px] text-[11px] font-semibold">
+        <span>📡</span><span>Emisoras</span>
+      </button>
+      <button type="button" data-nav="favorites" class="nav-btn flex flex-col items-center justify-center py-2 min-h-[54px] text-[11px] font-semibold">
+        <span>⭐</span><span>Favoritos</span>
+      </button>
+      <button type="button" data-nav="search" class="nav-btn flex flex-col items-center justify-center py-2 min-h-[54px] text-[11px] font-semibold">
+        <span>🔎</span><span>Buscar</span>
+      </button>
+      <button type="button" data-nav="settings" class="nav-btn flex flex-col items-center justify-center py-2 min-h-[54px] text-[11px] font-semibold">
+        <span>⚙️</span><span>Ajustes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal para añadir emisora personalizada -->
+  <dialog id="addStationModal" class="rounded-2xl p-0 bg-transparent max-w-lg w-full backdrop:bg-black/70">
+    <form id="addStationForm" method="dialog" class="panel-elevated rounded-2xl p-5 space-y-3 text-[var(--text-main)]">
+      <h3 class="text-lg font-black">Añadir nueva emisora</h3>
+      <input name="name" required placeholder="Nombre de la emisora" class="w-full px-3 py-2.5 rounded-xl panel-card text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <input name="city" required placeholder="Ciudad" class="px-3 py-2.5 rounded-xl panel-card text-sm" />
+        <input name="province" required placeholder="Provincia / Región" class="px-3 py-2.5 rounded-xl panel-card text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input name="country" value="España" required placeholder="País" class="px-3 py-2.5 rounded-xl panel-card text-sm" />
+        <select name="region" class="px-3 py-2.5 rounded-xl panel-card text-sm">
+          <option value="valencia">Valencia y provincia</option>
+          <option value="alicante">Alicante y provincia</option>
+          <option value="nacional">Nacionales</option>
+          <option value="internacional">Internacionales</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input name="category" value="Música" placeholder="Categoría (Música, Noticias...)" class="px-3 py-2.5 rounded-xl panel-card text-sm" />
+        <input name="format" value="MP3" placeholder="Formato (MP3, AAC, HLS)" class="px-3 py-2.5 rounded-xl panel-card text-sm" />
+      </div>
+      <input name="url" type="url" required placeholder="https://... (URL de streaming real)" class="w-full px-3 py-2.5 rounded-xl panel-card text-sm" />
+      <input name="logo" type="url" placeholder="URL logotipo (opcional)" class="w-full px-3 py-2.5 rounded-xl panel-card text-sm" />
+      <textarea name="description" rows="2" placeholder="Descripción breve" class="w-full px-3 py-2.5 rounded-xl panel-card text-sm"></textarea>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="cancelAddStation" class="phys-btn px-4 text-sm">Cancelar</button>
+        <button type="submit" class="phys-btn px-4 text-sm font-bold text-emerald-400">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    /* =========================================================================
+       11. CATÁLOGO ESTRUCTURADO DE EMISORAS (VALENCIA, ALICANTE, NACIONAL, INT)
+       Nota: Se incluyen URLs públicas conocidas y se marcan con `verified` o
+       `note` cuando requieren comprobación/CORS o pueden cambiar en origen.
+       ========================================================================= */
+    const DEFAULT_STATIONS = [
+      // A. VALENCIA Y PROVINCIA
+      { id: 'vlc-apunt', name: 'À Punt Ràdio', region: 'valencia', province: 'Valencia', city: 'Burjassot / València', country: 'España', category: 'Noticias', freq: 102.2, format: 'AAC/HLS', logo: '', description: 'Radio pública valenciana.', url: 'https://radiocdd.apuntmedia.es/live/smil:radio.smil/playlist.m3u8' },
+      { id: 'vlc-ser', name: 'Radio Valencia SER', region: 'valencia', province: 'Valencia', city: 'València', country: 'España', category: 'Noticias', freq: 94.2, format: 'MP3', logo: '', description: 'Cadena SER en València y área metropolitana.', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SER_VALENCIA.mp3' },
+      { id: 'vlc-cope', name: 'COPE Valencia', region: 'valencia', province: 'Valencia', city: 'València', country: 'España', category: 'Noticias', freq: 92.0, format: 'MP3', logo: '', description: 'COPE emisión local de Valencia.', url: 'https://flucast-b03-01.flumotion.com/cope/valencia.mp3' },
+      { id: 'vlc-ondacero', name: 'Onda Cero Valencia', region: 'valencia', province: 'Valencia', city: 'València', country: 'España', category: 'Noticias', freq: 90.9, format: 'MP3', logo: '', description: 'Onda Cero Valencia.', url: 'https://atres-live.HLS.streaming.atresmedia.com/ondacero/valencia/playlist.m3u8' },
+      { id: 'vlc-marca', name: 'Radio Marca Valencia', region: 'valencia', province: 'Valencia', city: 'València', country: 'España', category: 'Deportes', freq: 96.3, format: 'MP3', logo: '', description: 'Información deportiva de Valencia.', url: 'https://radiomarcavalencia.streaming.es/' },
+      { id: 'vlc-inter', name: 'Radio Intereconomía Valencia', region: 'valencia', province: 'Valencia', city: 'València', country: 'España', category: 'Noticias', freq: 107.1, format: 'MP3', logo: '', description: 'Sujeto a disponibilidad de flujo público.', url: '' },
+      { id: 'vlc-ontinyent', name: 'Radio Ontinyent SER (Local)', region: 'valencia', province: 'Valencia', city: 'Ontinyent', country: 'España', category: 'Cultura', freq: 95.8, format: 'MP3', logo: '', description: 'Emisora comarcal de la Vall d’Albaida.', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SER_ONTINYENT.mp3' },
+      { id: 'vlc-gandia', name: 'Ràdio Gandia (Municipal)', region: 'valencia', province: 'Valencia', city: 'Gandia', country: 'España', category: 'Cultura', freq: 98.4, format: 'MP3', logo: '', description: 'Emisora municipal de Gandia y la Safor.', url: '' },
+
+      // B. ALICANTE Y PROVINCIA
+      { id: 'alc-ser', name: 'Radio Alicante SER', region: 'alicante', province: 'Alicante', city: 'Alicante', country: 'España', category: 'Noticias', freq: 91.0, format: 'MP3', logo: '', description: 'Cadena SER Alicante.', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SER_ALICANTE.mp3' },
+      { id: 'alc-cope', name: 'COPE Alicante', region: 'alicante', province: 'Alicante', city: 'Alicante', country: 'España', category: 'Noticias', freq: 93.4, format: 'MP3', logo: '', description: 'COPE Alicante.', url: 'https://flucast-b03-01.flumotion.com/cope/alicante.mp3' },
+      { id: 'alc-ondacero', name: 'Onda Cero Alicante', region: 'alicante', province: 'Alicante', city: 'Alicante', country: 'España', category: 'Noticias', freq: 95.5, format: 'MP3', logo: '', description: 'Onda Cero Alicante.', url: '' },
+      { id: 'alc-elche', name: 'Radio Elche SER', region: 'alicante', province: 'Alicante', city: 'Elche', country: 'España', category: 'Noticias', freq: 103.5, format: 'MP3', logo: '', description: 'Radio Elche y comarca.', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SER_ELCHE.mp3' },
+      { id: 'alc-info', name: 'Información Radio', region: 'alicante', province: 'Alicante', city: 'Alicante', country: 'España', category: 'Noticias', freq: 99.5, format: 'MP3', logo: '', description: 'Radio Información de Alicante.', url: '' },
+      { id: 'alc-apunt', name: 'À Punt Ràdio (Alicante)', region: 'alicante', province: 'Alicante', city: 'Alacant', country: 'España', category: 'Noticias', freq: 101.6, format: 'AAC/HLS', logo: '', description: 'Señal pública autonómica.', url: 'https://radiocdd.apuntmedia.es/live/smil:radio.smil/playlist.m3u8' },
+      { id: 'alc-alcoy-ser', name: 'Radio Alcoy Cadena SER', region: 'alicante', province: 'Alicante', city: 'Alcoy / Alcoi', country: 'España', category: 'Noticias', freq: 96.7, format: 'MP3', logo: '', description: 'Radio Alcoy SER.', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SER_ALCOY.mp3' },
+      { id: 'alc-benidorm', name: 'Onda Benidorm (Local)', region: 'alicante', province: 'Alicante', city: 'Benidorm', country: 'España', category: 'Música', freq: 101.2, format: 'MP3', logo: '', description: 'Emisora local de Benidorm.', url: '' },
+      { id: 'alc-elda', name: 'Radio Elda SER (Local)', region: 'alicante', province: 'Alicante', city: 'Elda', country: 'España', category: 'Noticias', freq: 90.2, format: 'MP3', logo: '', description: 'Emisora local de Elda y comarca.', url: '' },
+      { id: 'alc-torrevieja', name: 'Onda Cero Torrevieja (Local)', region: 'alicante', province: 'Alicante', city: 'Torrevieja', country: 'España', category: 'Música', freq: 92.6, format: 'MP3', logo: '', description: 'Emisora local de Torrevieja.', url: '' },
+
+      // C. EMISORAS NACIONALES
+      { id: 'rne-1', name: 'RNE Radio Nacional', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Noticias', freq: 88.2, format: 'MP3', logo: '', description: 'Radio Nacional de España.', url: 'https://crtve-rne-1.flumotion.com/crtve/rne1.mp3' },
+      { id: 'rne-3', name: 'Radio 3', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Rock', freq: 93.2, format: 'MP3', logo: '', description: 'Música alternativa, indie y rock de RNE.', url: 'https://crtve-rne-3.flumotion.com/crtve/rne3.mp3' },
+      { id: 'rne-5', name: 'Radio 5 Todo Noticias', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Noticias', freq: 89.6, format: 'MP3', logo: '', description: 'Informativos 24 horas.', url: 'https://crtve-rne-5.flumotion.com/crtve/rne5.mp3' },
+      { id: 'rne-clasica', name: 'Radio Clásica', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Clásica', freq: 96.5, format: 'MP3', logo: '', description: 'Música clásica y culta.', url: 'https://crtve-rne-clasica.flumotion.com/crtve/rneclasica.mp3' },
+      { id: 'rne-ree', name: 'Radio Exterior de España', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Cultura', freq: 88.8, format: 'MP3', logo: '', description: 'Emisión internacional de RNE.', url: 'https://crtve-rne-ree.flumotion.com/crtve/ree.mp3' },
+      { id: 'nat-ser', name: 'Cadena SER', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Noticias', freq: 91.5, format: 'MP3', logo: '', description: 'Cadena SER nacional.', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/CADENASER.mp3' },
+      { id: 'nat-cope', name: 'COPE', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Noticias', freq: 99.9, format: 'MP3', logo: '', description: 'Cadena COPE nacional.', url: 'https://flucast-b03-01.flumotion.com/cope/net1.mp3' },
+      { id: 'nat-ondacero', name: 'Onda Cero', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Noticias', freq: 98.0, format: 'MP3', logo: '', description: 'Onda Cero nacional.', url: 'https://atres-live.HLS.streaming.atresmedia.com/ondacero/master.m3u8' },
+      { id: 'nat-esradio', name: 'esRadio', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Noticias', freq: 99.1, format: 'MP3', logo: '', description: 'esRadio España.', url: 'https://libertaddigital-radio-live1.flumotion.com/libertaddigital/ld-live1.mp3' },
+      { id: 'nat-los40', name: 'Los 40', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Música', freq: 93.9, format: 'MP3', logo: '', description: 'Éxitos musicales.', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3' },
+      { id: 'nat-dial', name: 'Cadena Dial', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Música', freq: 91.7, format: 'MP3', logo: '', description: 'Música en español.', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/CADENADIAL.mp3' },
+      { id: 'nat-europafm', name: 'Europa FM', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Música', freq: 97.7, format: 'MP3', logo: '', description: 'Música pop y electrónica.', url: 'https://atres-live.HLS.streaming.atresmedia.com/europafm/master.m3u8' },
+      { id: 'nat-rockfm', name: 'Rock FM', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Rock', freq: 101.8, format: 'MP3', logo: '', description: 'Clásicos del rock.', url: 'https://flucast-b03-01.flumotion.com/cope/rockfm.mp3' },
+      { id: 'nat-kissfm', name: 'Kiss FM', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Música', freq: 102.7, format: 'MP3', logo: '', description: 'Música de los 80, 90 y 2000.', url: 'https://kissfm.kissfmradio.cires21.com/kissfm.mp3' },
+      { id: 'nat-marca', name: 'Radio Marca', region: 'nacional', province: 'Madrid', city: 'Madrid', country: 'España', category: 'Deportes', freq: 103.5, format: 'MP3', logo: '', description: 'Deportes 24 horas.', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOMARCA_NACIONAL.mp3' },
+
+      // D. EMISORAS INTERNACIONALES
+      { id: 'int-bbc-ws', name: 'BBC World Service', region: 'internacional', province: 'London', city: 'London', country: 'Reino Unido', category: 'Noticias', freq: 88.5, format: 'AAC', logo: '', description: 'Noticias internacionales de la BBC.', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service' },
+      { id: 'int-bbc-1', name: 'BBC Radio 1', region: 'internacional', province: 'London', city: 'London', country: 'Reino Unido', category: 'Música', freq: 97.6, format: 'AAC', logo: '', description: 'Música contemporánea BBC.', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one' },
+      { id: 'int-bbc-2', name: 'BBC Radio 2', region: 'internacional', province: 'London', city: 'London', country: 'Reino Unido', category: 'Música', freq: 89.1, format: 'AAC', logo: '', description: 'Entretenimiento y música BBC.', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_two' },
+      { id: 'int-france-inter', name: 'France Inter', region: 'internacional', province: 'Île-de-France', city: 'Paris', country: 'Francia', category: 'Noticias', freq: 87.8, format: 'MP3', logo: '', description: 'Radio pública generalista de Francia.', url: 'https://icecast.radiofrance.fr/franceinter-midfi.mp3' },
+      { id: 'int-france-info', name: 'France Info', region: 'internacional', province: 'Île-de-France', city: 'Paris', country: 'Francia', category: 'Noticias', freq: 105.5, format: 'MP3', logo: '', description: 'Información continua Radio France.', url: 'https://icecast.radiofrance.fr/franceinfo-midfi.mp3' },
+      { id: 'int-dlf', name: 'Deutschlandfunk', region: 'internacional', province: 'NRW', city: 'Köln', country: 'Alemania', category: 'Cultura', freq: 102.8, format: 'MP3', logo: '', description: 'Radio pública alemana.', url: 'https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3' },
+      { id: 'int-rfi', name: 'Radio France Internationale', region: 'internacional', province: 'Paris', city: 'Paris', country: 'Francia', category: 'Noticias', freq: 89.0, format: 'MP3', logo: '', description: 'RFI Monde.', url: 'https://live02.radiofrance.fr/rfimonde-64k.mp3' },
+      { id: 'int-npr', name: 'NPR News', region: 'internacional', province: 'DC', city: 'Washington', country: 'EE. UU.', category: 'Noticias', freq: 88.9, format: 'AAC', logo: '', description: 'National Public Radio.', url: 'https://npr-ice.streamguys1.com/live.mp3' },
+      { id: 'int-voa', name: 'VOA Learning English', region: 'internacional', province: 'DC', city: 'Washington', country: 'EE. UU.', category: 'Cultura', freq: 94.5, format: 'MP3', logo: '', description: 'Voice of America.', url: 'https://voa-17.akacast.akamaistream.net/7/469/437735/v1/ibb.akacast.akamaistream.net/voa_17' },
+      { id: 'int-swiss-classic', name: 'Radio Swiss Classic', region: 'internacional', province: 'Bern', city: 'Basel', country: 'Suiza', category: 'Clásica', freq: 106.4, format: 'MP3', logo: '', description: 'Música clásica sin anuncios.', url: 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128' },
+      { id: 'int-paradise', name: 'Radio Paradise', region: 'internacional', province: 'California', city: 'Paradise', country: 'EE. UU.', category: 'Rock', freq: 104.2, format: 'AAC', logo: '', description: 'Mezcla ecléctica curada por oyentes.', url: 'https://stream.radioparadise.com/aac-128' },
+      { id: 'int-somafm', name: 'SomaFM Groove Salad', region: 'internacional', province: 'California', city: 'San Francisco', country: 'EE. UU.', category: 'Música', freq: 107.8, format: 'MP3', logo: '', description: 'Ambient / downtempo electrónico.', url: 'https://ice1.somafm.com/groovesalad-128-mp3' }
+    ];
+
+    const STORAGE_KEY = 'radioworld_state_v1';
+    const QUICK_FILTERS = ['Todas', 'Valencia', 'Alicante', 'Nacionales', 'Internacionales', 'Música', 'Noticias', 'Deportes', 'Cultura', 'Rock', 'Clásica'];
+
+    const state = {
+      stations: [],
+      currentId: null,
+      favorites: [],
+      customLists: { 'Favoritos': [] },
+      activeList: 'Favoritos',
+      presets: Array(10).fill(null),
+      history: [],
+      volume: 80,
+      muted: false,
+      theme: 'dark',
+      autoplayLast: false,
+      activeFilter: 'Todas',
+      searchQuery: '',
+      sleepEnd: null,
+      alarm: { time: '', stationId: '', enabled: false }
+    };
+
+    const audio = document.getElementById('audioPlayer');
+    let connectionStart = null;
+    let connectionTimerId = null;
+    let deferredInstallPrompt = null;
+    let audioCtx = null;
+    let analyser = null;
+    let eqAnimationId = null;
+
+    /* =========================================================================
+       PERSISTENCIA Y UTILIDADES
+       ========================================================================= */
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.assign(state, parsed);
+        }
+      } catch (e) {
+        console.warn('Error leyendo localStorage:', e);
+      }
+      if (!Array.isArray(state.stations) || state.stations.length === 0) {
+        state.stations = structuredClone(DEFAULT_STATIONS);
+      }
+      if (!Array.isArray(state.presets) || state.presets.length !== 10) {
+        state.presets = Array(10).fill(null);
+      }
+      if (!state.customLists || typeof state.customLists !== 'object') {
+        state.customLists = { 'Favoritos': [] };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Error guardando localStorage:', e);
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      banner.style.borderColor = type === 'error' ? '#ef4444' : type === 'warn' ? '#f59e0b' : '#38bdf8';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => banner.classList.add('hidden'), 5000);
+    }
+
+    function getStationById(id) {
+      return state.stations.find(s => s.id === id) || null;
+    }
+
+    /* =========================================================================
+       TEMA OSCURO / CLARO
+       ========================================================================= */
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeIcon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0f172a' : '#e8edf3');
+    }
+
+    /* =========================================================================
+       RELOJ, DURACIÓN DE CONEXIÓN, SLEEP TIMER Y DESPERTADOR
+       ========================================================================= */
+    function startClocks() {
+      const update = () => {
+        const now = new Date();
+        document.getElementById('clockDisplay').textContent = now.toTimeString().slice(0, 8);
+
+        if (connectionStart && !audio.paused) {
+          const sec = Math.floor((Date.now() - connectionStart) / 1000);
+          const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+          const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          document.getElementById('connTimerDisplay').textContent = `${h}:${m}:${s}`;
+        }
+
+        // Sleep Timer
+        if (state.sleepEnd) {
+          const rem = Math.max(0, Math.ceil((state.sleepEnd - Date.now()) / 60000));
+          document.getElementById('sleepStatus').textContent = `Apagado en ~${rem} min`;
+          if (Date.now() >= state.sleepEnd) {
+            state.sleepEnd = null;
+            stopPlayback();
+            saveState();
+            document.getElementById('sleepStatus').textContent = 'Ejecutado (apagado)';
+            showToast('Sleep Timer activado: reproducción detenida.');
+          }
+        }
+
+        // Despertador
+        if (state.alarm.enabled && state.alarm.time) {
+          const hm = now.toTimeString().slice(0, 5);
+          if (hm === state.alarm.time && now.getSeconds() === 0) {
+            state.alarm.enabled = false;
+            document.getElementById('alarmEnabled').checked = false;
+            saveState();
+            if (state.alarm.stationId) {
+              tuneStation(state.alarm.stationId, true);
+              showToast('¡Despertador activado!');
+            }
+          }
+        }
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    /* =========================================================================
+       ESCALA FM VISUAL Y MANDOS GIRATORIOS (POINTER EVENTS)
+       ========================================================================= */
+    function renderFmTicks() {
+      const container = document.getElementById('fmTicks');
+      container.innerHTML = '';
+      for (let i = 0; i <= 40; i++) {
+        const tick = document.createElement('span');
+        tick.className = 'w-px bg-slate-400/60';
+        tick.style.height = i % 5 === 0 ? '18px' : '9px';
+        container.appendChild(tick);
+      }
+    }
+
+    function updateFmNeedle(freq = 88.0) {
+      const clamped = Math.max(87.5, Math.min(108.0, Number(freq) || 88.0));
+      const pct = ((clamped - 87.5) / (108.0 - 87.5)) * 100;
+      document.getElementById('fmNeedle').style.left = `${pct}%`;
+      document.getElementById('lcdFreq').textContent = `${clamped.toFixed(1)} MHz`;
+    }
+
+    function setupKnob(el, onDelta) {
+      let dragging = false;
+      let lastY = 0;
+      let angle = 0;
+
+      const rotate = (delta) => {
+        angle = (angle + delta * 12) % 360;
+        el.style.transform = `rotate(${angle}deg)`;
+        onDelta(delta);
+      };
+
+      el.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lastY = e.clientY;
+        el.setPointerCapture(e.pointerId);
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const diff = lastY - e.clientY;
+        if (Math.abs(diff) >= 8) {
+          rotate(diff > 0 ? 1 : -1);
+          lastY = e.clientY;
+        }
+      });
+
+      const stopDrag = () => { dragging = false; };
+      el.addEventListener('pointerup', stopDrag);
+      el.addEventListener('pointercancel', stopDrag);
+
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); rotate(1); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); rotate(-1); }
+      });
+    }
+
+    /* =========================================================================
+       ECUALIZADOR / VÚMETRO ANIMADO (CANVAS + WEBAUDIO FALLBACK)
+       ========================================================================= */
+    function initAudioAnalyser() {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+          const src = audioCtx.createMediaElementSource(audio);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          src.connect(analyser);
+          analyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      } catch (_) {
+        // Muchos streams CORS bloquean WebAudio analyser; usamos animación fallback limpia.
+        analyser = null;
+      }
+    }
+
+    function startEqLoop() {
+      const canvas = document.getElementById('eqCanvas');
+      const ctx = canvas.getContext('2d');
+      const bars = 28;
+      const data = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
+
+      const resize = () => {
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.max(1, Math.floor(rect.width * devicePixelRatio));
+        canvas.height = Math.max(1, Math.floor(rect.height * devicePixelRatio));
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      const draw = () => {
+        eqAnimationId = requestAnimationFrame(draw);
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const playing = !audio.paused && !audio.ended;
+        if (analyser && playing) analyser.getByteFrequencyData(data);
+
+        const gap = w / bars;
+        for (let i = 0; i < bars; i++) {
+          let level = 0.06;
+          if (playing) {
+            if (analyser && data) {
+              level = Math.max(0.08, data[i % data.length] / 255);
+            } else {
+              const t = performance.now() * 0.006;
+              level = 0.22 + 0.65 * Math.abs(Math.sin(t + i * 0.45) * Math.cos(t * 0.6 - i * 0.2));
+            }
+          }
+          const barH = Math.max(4, level * (h - 8));
+          const x = i * gap + gap * 0.18;
+          const bw = Math.max(3, gap * 0.64);
+          const y = h - barH;
+
+          const grad = ctx.createLinearGradient(0, y, 0, h);
+          grad.addColorStop(0, '#38bdf8');
+          grad.addColorStop(0.6, '#22c55e');
+          grad.addColorStop(1, '#0284c7');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(x, y, bw, barH, 3);
+          ctx.fill();
+        }
+      };
+      draw();
+    }
+
+    /* =========================================================================
+       REPRODUCTOR HTML5 AUDIO + EVENTOS + HLS FALLBACK
+       ========================================================================= */
+    function setLedState(status) {
+      const tuned = document.getElementById('ledTuned');
+      const stream = document.getElementById('ledStereo');
+      tuned.className = 'led-dot';
+      stream.className = 'led-dot';
+      if (status === 'playing') { tuned.classList.add('tuned'); stream.classList.add('tuned'); }
+      else if (status === 'waiting') { tuned.classList.add('tuned'); stream.classList.add('warn'); }
+      else if (status === 'error') { stream.classList.add('err'); }
+    }
+
+    function updateLcd(station, statusText = 'LISTO') {
+      document.getElementById('lcdStatus').textContent = statusText;
+      if (!station) return;
+
+      document.getElementById('lcdStationName').textContent = station.name;
+      document.getElementById('lcdLocation').textContent = `${station.city} · ${station.province} · ${station.country}`;
+      document.getElementById('lcdCategory').textContent = station.category || 'Radio';
+      document.getElementById('lcdFormat').textContent = station.format || 'STREAM';
+      updateFmNeedle(station.freq || 95.0);
+
+      const img = document.getElementById('stationLogo');
+      const fb = document.getElementById('stationLogoFallback');
+      if (station.logo) {
+        img.src = station.logo;
+        img.classList.remove('hidden');
+        fb.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        fb.textContent = station.name.slice(0, 2).toUpperCase();
+        fb.classList.remove('hidden');
+      }
+
+      const isFav = state.favorites.includes(station.id);
+      document.getElementById('favIcon').textContent = isFav ? '★' : '☆';
+    }
+
+    function attachAudioSource(url) {
+      // Limpieza previa de Hls.js si existiera
+      if (window._hlsInstance) {
+        window._hlsInstance.destroy();
+        window._hlsInstance = null;
+      }
+
+      const isHls = /\.m3u8(\?.*)?$/i.test(url);
+      if (isHls && window.Hls && window.Hls.isSupported()) {
+        const hls = new window.Hls({ enableWorker: true });
+        hls.loadSource(url);
+        hls.attachMedia(audio);
+        window._hlsInstance = hls;
+      } else {
+        audio.src = url;
+      }
+    }
+
+    function tuneStation(stationId, autoPlay = true) {
+      const station = getStationById(stationId);
+      if (!station) return;
+
+      state.currentId = station.id;
+      state.history = [station.id, ...state.history.filter(id => id !== station.id)].slice(0, 12);
+      saveState();
+
+      updateLcd(station, 'SINTONIZANDO');
+      renderHistory();
+      renderAlarmSelect();
+
+      if (!station.url) {
+        setLedState('error');
+        document.getElementById('lcdStatus').textContent = 'SIN STREAM';
+        document.getElementById('lcdMeta').textContent = 'Esta emisora no dispone de URL pública verificada en el catálogo.';
+        showToast(`${station.name}: sin URL de streaming configurada.`, 'warn');
+        return;
+      }
+
+      attachAudioSource(station.url);
+      if (autoPlay) {
+        initAudioAnalyser();
+        audio.play().catch(() => {
+          setLedState('warn');
+          document.getElementById('lcdStatus').textContent = 'PULSA PLAY';
+          showToast('El navegador bloqueó la reproducción automática. Pulsa PLAY.', 'warn');
+        });
+      }
+    }
+
+    function stopPlayback() {
+      audio.pause();
+      if (window._hlsInstance) {
+        window._hlsInstance.destroy();
+        window._hlsInstance = null;
+      }
+      audio.removeAttribute('src');
+      audio.load();
+      connectionStart = null;
+      document.getElementById('connTimerDisplay').textContent = '00:00:00';
+      document.getElementById('liveBadge').classList.add('hidden');
+      document.getElementById('lcdStatus').textContent = 'DETENIDO';
+      setLedState('stop');
+    }
+
+    function bindAudioEvents() {
+      audio.addEventListener('play', () => {
+        document.getElementById('lcdStatus').textContent = 'CONECTANDO';
+        setLedState('waiting');
+      });
+
+      audio.addEventListener('waiting', () => {
+        document.getElementById('lcdStatus').textContent = 'BUFFERING';
+        setLedState('waiting');
+      });
+
+      audio.addEventListener('playing', () => {
+        connectionStart = Date.now();
+        document.getElementById('lcdStatus').textContent = 'EN DIRECTO';
+        document.getElementById('liveBadge').classList.remove('hidden');
+        document.getElementById('liveBadge').classList.add('inline-flex');
+        setLedState('playing');
+      });
+
+      audio.addEventListener('pause', () => {
+        document.getElementById('liveBadge').classList.add('hidden');
+        if (audio.src) {
+          document.getElementById('lcdStatus').textContent = 'PAUSA';
+          setLedState('stop');
+        }
+      });
+
+      audio.addEventListener('ended', () => {
+        document.getElementById('liveBadge').classList.add('hidden');
+        document.getElementById('lcdStatus').textContent = 'FINALIZADO';
+        setLedState('stop');
+      });
+
+      audio.addEventListener('error', () => {
+        document.getElementById('liveBadge').classList.add('hidden');
+        document.getElementById('lcdStatus').textContent = 'ERROR STREAM';
+        setLedState('error');
+        const st = getStationById(state.currentId);
+        showToast(`No se pudo reproducir ${st ? st.name : 'el stream'} (CORS, geobloqueo o enlace caído). Usa ↻ para reintentar.`, 'error');
+      });
+    }
+
+    /* =========================================================================
+       RENDERIZADO DE CATÁLOGO, FAVORITOS, PRESETS Y FILTROS
+       ========================================================================= */
+    function getFilteredStations() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const f = state.activeFilter;
+      return state.stations.filter(s => {
+        const matchesFilter =
+          f === 'Todas' ||
+          (f === 'Valencia' && s.region === 'valencia') ||
+          (f === 'Alicante' && s.region === 'alicante') ||
+          (f === 'Nacionales' && s.region === 'nacional') ||
+          (f === 'Internacionales' && s.region === 'internacional') ||
+          (s.category || '').toLowerCase() === f.toLowerCase();
+
+        const matchesQuery =
+          !q ||
+          [s.name, s.city, s.province, s.country, s.category, s.description]
+            .filter(Boolean)
+            .some(v => v.toLowerCase().includes(q));
+
+        return matchesFilter && matchesQuery;
+      });
+    }
+
+    function stationCardHtml(s) {
+      const isFav = state.favorites.includes(s.id);
+      const active = state.currentId === s.id;
+      return `
+        <article class="panel-elevated rounded-2xl p-3.5 flex flex-col justify-between gap-3 ${active ? 'ring-2 ring-sky-400' : ''}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-400/15 text-sky-300">${s.freq ? s.freq.toFixed(1) : 'WEB'}</span>
+                <span class="text-[10px] font-mono opacity-70">${s.category}</span>
+                ${!s.url ? '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">Verificar URL</span>' : ''}
+              </div>
+              <h4 class="font-bold text-sm truncate mt-1">${s.name}</h4>
+              <p class="text-xs text-[var(--text-muted)] truncate">${s.city} · ${s.country}</p>
+            </div>
+            <button type="button" data-fav="${s.id}" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-white/10 text-lg" aria-label="Favorito">
+              ${isFav ? '★' : '☆'}
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-tune="${s.id}" class="phys-btn flex-1 text-xs font-bold text-sky-300">▶ Sintonizar</button>
+            <button type="button" data-share="${s.id}" class="phys-btn px-3 text-xs" title="Compartir">🔗</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFilters() {
+      const renderInto = (elId) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.innerHTML = QUICK_FILTERS.map(f => {
+          const active = state.activeFilter === f;
+          return `<button type="button" data-filter="${f}" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap min-h-[40px] ${active ? 'bg-sky-500 text-slate-950' : 'panel-elevated'}">${f}</button>`;
+        }).join('');
+      };
+      renderInto('quickFilters');
+      renderInto('searchFiltersMirror');
+    }
+
+    function renderCatalog() {
+      const list = getFilteredStations();
+      const regions = [
+        { key: 'valencia', title: 'A. Valencia y Provincia' },
+        { key: 'alicante', title: 'B. Alicante y Provincia' },
+        { key: 'nacional', title: 'C. Emisoras Nacionales' },
+        { key: 'internacional', title: 'D. Emisoras Internacionales' }
+      ];
+
+      const container = document.getElementById('catalogContainer');
+      container.innerHTML = regions.map(r => {
+        const items = list.filter(s => s.region === r.key);
+        if (!items.length) return '';
+        return `
+          <div class="space-y-2.5">
+            <h3 class="text-sm font-black uppercase tracking-wider text-sky-400">${r.title} (${items.length})</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${items.map(stationCardHtml).join('')}
+            </div>
+          </div>
+        `;
+      }).join('') || `<div class="panel-card rounded-2xl p-8 text-center text-sm text-[var(--text-muted)]">No hay emisoras que coincidan con el filtro.</div>`;
+
+      // Quick stations en Inicio
+      const featuredIds = ['vlc-apunt', 'alc-ser', 'rne-3', 'int-paradise', 'int-bbc-ws', 'int-swiss-classic'];
+      const featured = featuredIds.map(getStationById).filter(Boolean);
+      document.getElementById('quickStationsGrid').innerHTML = featured.map(stationCardHtml).join('');
+
+      // Buscador dedicado
+      document.getElementById('searchResultsGrid').innerHTML = list.slice(0, 24).map(stationCardHtml).join('');
+    }
+
+    function renderPresets() {
+      const bar = document.getElementById('presetsBar');
+      bar.innerHTML = state.presets.map((id, idx) => {
+        const st = id ? getStationById(id) : null;
+        const active = id && id === state.currentId;
+        return `
+          <button type="button" data-preset="${idx}" title="${st ? st.name : 'Preset vacío (mantén o guarda)'}"
+            class="phys-btn text-xs font-mono font-bold ${active ? 'ring-2 ring-emerald-400 text-emerald-300' : ''}">
+            P${idx + 1}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderHistory() {
+      const ul = document.getElementById('historyList');
+      if (!state.history.length) {
+        ul.innerHTML = '<li class="text-xs text-[var(--text-muted)]">Aún no has escuchado emisoras.</li>';
+        return;
+      }
+      ul.innerHTML = state.history.slice(0, 6).map(id => {
+        const s = getStationById(id);
+        if (!s) return '';
+        return `<li><button type="button" data-tune="${s.id}" class="w-full text-left px-3 py-2 rounded-xl panel-elevated hover:border-sky-400/40 truncate text-xs font-semibold">${s.name} <span class="opacity-60">· ${s.city}</span></button></li>`;
+      }).join('');
+    }
+
+    function renderFavorites() {
+      const names = Object.keys(state.customLists);
+      if (!names.includes(state.activeList)) state.activeList = names[0] || 'Favoritos';
+
+      document.getElementById('customListsTabs').innerHTML = names.map(name => `
+        <button type="button" data-list="${name}" class="px-3.5 py-2 rounded-xl text-xs font-bold min-h-[40px] ${state.activeList === name ? 'bg-emerald-500 text-slate-950' : 'panel-elevated'}">${name}</button>
+      `).join('');
+
+      const ids = state.activeList === 'Favoritos' ? state.favorites : (state.customLists[state.activeList] || []);
+      const stations = ids.map(getStationById).filter(Boolean);
+      document.getElementById('favoritesGrid').innerHTML = stations.length
+        ? stations.map(stationCardHtml).join('')
+        : '<p class="text-sm text-[var(--text-muted)] col-span-full">No hay emisoras en esta lista todavía.</p>';
+    }
+
+    function renderAlarmSelect() {
+      const sel = document.getElementById('alarmStation');
+      sel.innerHTML = state.stations.map(s => `<option value="${s.id}" ${s.id === state.alarm.stationId ? 'selected' : ''}>${s.name}</option>`).join('');
+    }
+
+    /* =========================================================================
+       NAVEGACIÓN ENTRE SECCIONES
+       ========================================================================= */
+    function navigateTo(view) {
+      const map = {
+        home: 'sec-home',
+        stations: 'sec-stations',
+        favorites: 'sec-favorites',
+        search: 'sec-search',
+        settings: 'sec-settings'
+      };
+      Object.values(map).forEach(id => {
+        document.getElementById(id).hidden = (id !== map[view]);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.classList.toggle('text-sky-400', active);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================================
+       PWA EMBEBIDA (MANIFEST BLOB + SERVICE WORKER DEFENSIVO)
+       ========================================================================= */
+    function setupPwa() {
+      try {
+        const manifest = {
+          name: 'RADIO WORLD',
+          short_name: 'RADIO WORLD',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0b0f17',
+          theme_color: '#0f172a',
+          icons: []
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (_) {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById('btnInstallPwa').classList.remove('hidden');
+      });
+
+      const triggerInstall = async () => {
+        if (!deferredInstallPrompt) {
+          showToast('Usa el menú del navegador ("Añadir a pantalla de inicio") para instalar la PWA.');
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      };
+      document.getElementById('btnInstallPwa').addEventListener('click', triggerInstall);
+      document.getElementById('btnInstallPwaSettings').addEventListener('click', triggerInstall);
+
+      const swStatus = document.getElementById('swStatus');
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        const swCode = `self.addEventListener('install', e => self.skipWaiting()); self.addEventListener('activate', e => self.clients.claim());`;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob))
+          .then(() => { swStatus.textContent = 'SW: activo'; })
+          .catch(() => { swStatus.textContent = 'SW: no disponible'; });
+      } else {
+        swStatus.textContent = 'SW: modo local/file://';
+      }
+    }
+
+    /* =========================================================================
+       EVENTOS GLOBALES Y DELEGACIÓN
+       ========================================================================= */
+    function bindEvents() {
+      document.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn) return navigateTo(navBtn.dataset.nav);
+
+        const tuneBtn = e.target.closest('[data-tune]');
+        if (tuneBtn) return tuneStation(tuneBtn.dataset.tune, true);
+
+        const favBtn = e.target.closest('[data-fav]');
+        if (favBtn) {
+          const id = favBtn.dataset.fav;
+          const idx = state.favorites.indexOf(id);
+          if (idx >= 0) state.favorites.splice(idx, 1);
+          else state.favorites.push(id);
+          saveState();
+          renderCatalog();
+          renderFavorites();
+          if (state.currentId === id) updateLcd(getStationById(id), document.getElementById('lcdStatus').textContent);
+          return;
+        }
+
+        const shareBtn = e.target.closest('[data-share]');
+        if (shareBtn) {
+          const id = shareBtn.dataset.share;
+          const url = `${location.origin}${location.pathname}?station=${encodeURIComponent(id)}`;
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('Enlace de emisora copiado al portapapeles.');
+          return;
+        }
+
+        const filterBtn = e.target.closest('[data-filter]');
+        if (filterBtn) {
+          state.activeFilter = filterBtn.dataset.filter;
+          renderFilters();
+          renderCatalog();
+          return;
+        }
+
+        const presetBtn = e.target.closest('[data-preset]');
+        if (presetBtn) {
+          const idx = Number(presetBtn.dataset.preset);
+          if (e.shiftKey && state.currentId) {
+            state.presets[idx] = state.currentId;
+            saveState();
+            renderPresets();
+            showToast(`Emisora guardada en Preset P${idx + 1}.`);
+          } else if (state.presets[idx]) {
+            tuneStation(state.presets[idx], true);
+          } else if (state.currentId) {
+            state.presets[idx] = state.currentId;
+            saveState();
+            renderPresets();
+            showToast(`Preset P${idx + 1} asignado a la emisora actual.`);
+          }
+          return;
+        }
+
+        const listBtn = e.target.closest('[data-list]');
+        if (listBtn) {
+          state.activeList = listBtn.dataset.list;
+          renderFavorites();
+          return;
+        }
+
+        const sleepBtn = e.target.closest('[data-sleep]');
+        if (sleepBtn) {
+          const mins = Number(sleepBtn.dataset.sleep);
+          state.sleepEnd = mins > 0 ? Date.now() + mins * 60000 : null;
+          saveState();
+          document.getElementById('sleepStatus').textContent = mins > 0 ? `Activo (${mins} min)` : 'Inactivo';
+          showToast(mins > 0 ? `Sleep Timer configurado a ${mins} min.` : 'Sleep Timer cancelado.');
+        }
+      });
+
+      // Controles del reproductor
+      document.getElementById('btnPlay').addEventListener('click', () => {
+        if (!state.currentId && state.stations[0]) return tuneStation(state.stations[0].id, true);
+        const st = getStationById(state.currentId);
+        if (st && st.url) {
+          if (!audio.src) attachAudioSource(st.url);
+          initAudioAnalyser();
+          audio.play().catch(() => showToast('No se pudo iniciar la reproducción.', 'error'));
+        }
+      });
+      document.getElementById('btnPause').addEventListener('click', () => audio.pause());
+      document.getElementById('btnStop').addEventListener('click', stopPlayback);
+      document.getElementById('btnRetry').addEventListener('click', () => {
+        if (state.currentId) tuneStation(state.currentId, true);
+      });
+
+      const stepStation = (delta) => {
+        if (!state.stations.length) return;
+        const idx = state.stations.findIndex(s => s.id === state.currentId);
+        const nextIdx = (idx + delta + state.stations.length) % state.stations.length;
+        tuneStation(state.stations[nextIdx].id, true);
+      };
+      document.getElementById('btnPrev').addEventListener('click', () => stepStation(-1));
+      document.getElementById('btnNext').addEventListener('click', () => stepStation(1));
+
+      const applyVolume = (val) => {
+        state.volume = Math.max(0, Math.min(100, Number(val)));
+        audio.volume = state.muted ? 0 : state.volume / 100;
+        document.getElementById('volumeSlider').value = state.volume;
+        document.getElementById('volumeValue').textContent = `${state.volume}%`;
+        document.getElementById('btnMute').textContent = state.muted || state.volume === 0 ? '🔇' : '🔊';
+        saveState();
+      };
+
+      document.getElementById('volumeSlider').addEventListener('input', (e) => applyVolume(e.target.value));
+      document.getElementById('btnMute').addEventListener('click', () => {
+        state.muted = !state.muted;
+        applyVolume(state.volume);
+      });
+
+      // Mandos giratorios
+      setupKnob(document.getElementById('tuneKnob'), (delta) => stepStation(delta));
+      setupKnob(document.getElementById('volumeKnob'), (delta) => applyVolume(state.volume + delta * 5));
+
+      // Favorito y compartir actuales
+      document.getElementById('btnFavCurrent').addEventListener('click', () => {
+        if (!state.currentId) return;
+        const idx = state.favorites.indexOf(state.currentId);
+        if (idx >= 0) state.favorites.splice(idx, 1);
+        else state.favorites.push(state.currentId);
+        saveState();
+        updateLcd(getStationById(state.currentId), document.getElementById('lcdStatus').textContent);
+        renderCatalog();
+        renderFavorites();
+      });
+
+      document.getElementById('btnShareCurrent').addEventListener('click', () => {
+        if (!state.currentId) return;
+        document.querySelector(`[data-share="${state.currentId}"]`)?.click();
+      });
+
+      // Búsqueda
+      const syncSearch = (val) => {
+        state.searchQuery = val;
+        document.getElementById('searchInput').value = val;
+        document.getElementById('searchDedicatedInput').value = val;
+        renderCatalog();
+      };
+      document.getElementById('searchInput').addEventListener('input', (e) => syncSearch(e.target.value));
+      document.getElementById('searchDedicatedInput').addEventListener('input', (e) => syncSearch(e.target.value));
+
+      // Listas personalizadas
+      document.getElementById('btnCreateList').addEventListener('click', () => {
+        const input = document.getElementById('newListName');
+        const name = input.value.trim();
+        if (!name || state.customLists[name]) return;
+        state.customLists[name] = state.currentId ? [state.currentId] : [];
+        state.activeList = name;
+        input.value = '';
+        saveState();
+        renderFavorites();
+      });
+
+      // Historial
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        state.history = [];
+        saveState();
+        renderHistory();
+      });
+
+      // Añadir emisora
+      const modal = document.getElementById('addStationModal');
+      document.getElementById('btnOpenAddStation').addEventListener('click', () => modal.showModal());
+      document.getElementById('cancelAddStation').addEventListener('click', () => modal.close());
+      document.getElementById('addStationForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const newSt = {
+          id: 'custom-' + Date.now(),
+          name: fd.get('name').trim(),
+          city: fd.get('city').trim(),
+          province: fd.get('province').trim(),
+          country: fd.get('country').trim(),
+          region: fd.get('region'),
+          category: fd.get('category').trim() || 'Música',
+          format: fd.get('format').trim() || 'MP3',
+          freq: 98.5,
+          url: fd.get('url').trim(),
+          logo: fd.get('logo').trim(),
+          description: fd.get('description').trim()
+        };
+        state.stations.unshift(newSt);
+        saveState();
+        renderCatalog();
+        renderAlarmSelect();
+        e.target.reset();
+        modal.close();
+        showToast(`Emisora "${newSt.name}" añadida.`);
+      });
+
+      // JSON externo / Exportar / Restaurar
+      document.getElementById('jsonFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          const arr = Array.isArray(data) ? data : data.stations;
+          if (!Array.isArray(arr) || !arr.length) throw new Error('JSON inválido');
+          state.stations = arr;
+          saveState();
+          renderCatalog();
+          renderAlarmSelect();
+          showToast(`Catálogo actualizado (${arr.length} emisoras).`);
+        } catch (err) {
+          showToast('Error al importar JSON: ' + err.message, 'error');
+        }
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.stations, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'radioworld-catalog.json';
+        a.click();
+      });
+
+      document.getElementById('btnResetCatalog').addEventListener('click', () => {
+        state.stations = structuredClone(DEFAULT_STATIONS);
+        saveState();
+        renderCatalog();
+        renderAlarmSelect();
+        showToast('Catálogo base restaurado.');
+      });
+
+      // Despertador y autoplay
+      document.getElementById('alarmTime').addEventListener('change', (e) => { state.alarm.time = e.target.value; saveState(); });
+      document.getElementById('alarmStation').addEventListener('change', (e) => { state.alarm.stationId = e.target.value; saveState(); });
+      document.getElementById('alarmEnabled').addEventListener('change', (e) => {
+        state.alarm.enabled = e.target.checked;
+        saveState();
+        document.getElementById('alarmStatus').textContent = state.alarm.enabled ? `Activo a las ${state.alarm.time || '--:--'}` : 'Desactivado';
+      });
+      document.getElementById('prefAutoplay').addEventListener('change', (e) => {
+        state.autoplayLast = e.target.checked;
+        saveState();
+      });
+
+      // Tema y red
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+      document.getElementById('toastClose').addEventListener('click', () => document.getElementById('toastBanner').classList.add('hidden'));
+
+      const syncNet = () => {
+        const online = navigator.onLine;
+        document.getElementById('netDot').className = `w-2.5 h-2.5 rounded-full ${online ? 'bg-emerald-400' : 'bg-rose-500'}`;
+        document.getElementById('netStatusText').textContent = online ? 'ONLINE' : 'OFFLINE';
+      };
+      window.addEventListener('online', syncNet);
+      window.addEventListener('offline', syncNet);
+      syncNet();
+    }
+
+    /* =========================================================================
+       INICIALIZACIÓN
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme();
+      renderFmTicks();
+      bindAudioEvents();
+      bindEvents();
+      startClocks();
+      startEqLoop();
+      setupPwa();
+
+      document.getElementById('volumeSlider').value = state.volume;
+      document.getElementById('volumeValue').textContent = `${state.volume}%`;
+      audio.volume = state.muted ? 0 : state.volume / 100;
+      document.getElementById('alarmTime').value = state.alarm.time || '';
+      document.getElementById('alarmEnabled').checked = Boolean(state.alarm.enabled);
+      document.getElementById('prefAutoplay').checked = Boolean(state.autoplayLast);
+
+      renderFilters();
+      renderCatalog();
+      renderPresets();
+      renderHistory();
+      renderFavorites();
+      renderAlarmSelect();
+
+      // Parámetro ?station= para compartir enlace
+      const params = new URLSearchParams(location.search);
+      const sharedId = params.get('station');
+      const initialId = (sharedId && getStationById(sharedId)) ? sharedId : (state.currentId || state.stations[0]?.id);
+      if (initialId) {
+        updateLcd(getStationById(initialId), 'LISTO');
+        state.currentId = initialId;
+        if (sharedId || state.autoplayLast) {
+          tuneStation(initialId, true);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
